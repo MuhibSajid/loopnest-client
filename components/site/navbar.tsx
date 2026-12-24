@@ -3,23 +3,12 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, LogOut, Menu, UserRound } from 'lucide-react'
+import { LogOut, Menu } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { signOut, useSession } from '@/lib/auth-client'
 import { Logo } from '@/components/brand/logo'
-import { NotificationsMenu } from '@/components/shared/notifications-menu'
-import { notifications } from '@/lib/data'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -28,7 +17,13 @@ const links = [
   { href: '/waste-categories', label: 'Categories' },
 ]
 
-export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
+export function Navbar() {
+  const { data: session } = useSession()
+  const signedIn = Boolean(session)
+  const logout = async () => {
+    await signOut()
+    window.location.assign('/')
+  }
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -59,39 +54,11 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
         <div className="hidden items-center gap-2 lg:flex">
           {signedIn ? (
             <>
-              <Button variant="outline" className="rounded-full" render={<Link href="/dashboard" />}>
-                <LayoutDashboard data-icon="inline-start" />
-                Dashboard
+              <span className="max-w-40 truncate text-sm font-semibold">{session?.user.name}</span>
+              <Button variant="outline" className="rounded-full" onClick={logout}>
+                <LogOut data-icon="inline-start" />
+                Logout
               </Button>
-              <NotificationsMenu items={notifications} href="/dashboard/notifications" />
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon" className="rounded-full" aria-label="Open account menu" />}
-                >
-                  <Avatar className="size-8">
-                    <AvatarFallback className="bg-forest text-xs font-semibold text-lime">AJ</AvatarFallback>
-                  </Avatar>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52 rounded-xl">
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel className="flex flex-col gap-0.5">
-                      <span className="text-sm font-semibold text-foreground">Amara Johnson</span>
-                      <span className="text-xs font-normal">amara.johnson@example.com</span>
-                    </DropdownMenuLabel>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
-                      <UserRound />
-                      Profile
-                    </DropdownMenuItem>
-                    <DropdownMenuItem variant="destructive" render={<Link href="/" />}>
-                      <LogOut />
-                      Logout
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
             </>
           ) : (
             <>
@@ -139,15 +106,10 @@ export function Navbar({ signedIn = false }: { signedIn?: boolean }) {
             </nav>
             <div className="mt-auto flex flex-col gap-2 border-t border-border/70 p-4">
               {signedIn ? (
-                <>
-                  <Button className="w-full rounded-xl" render={<Link href="/dashboard" />}>
-                    <LayoutDashboard data-icon="inline-start" />
-                    Dashboard
-                  </Button>
-                  <Button variant="outline" className="w-full rounded-xl" render={<Link href="/dashboard/profile" />}>
-                    Profile
-                  </Button>
-                </>
+                <Button variant="outline" className="w-full rounded-xl" onClick={logout}>
+                  <LogOut data-icon="inline-start" />
+                  Logout
+                </Button>
               ) : (
                 <>
                   <Button className="w-full rounded-xl" render={<Link href="/register" />}>
