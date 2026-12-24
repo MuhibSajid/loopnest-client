@@ -1,8 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, Clock3, Leaf, Recycle, ShieldCheck, Star } from 'lucide-react'
+import { ArrowRight, Clock3, Leaf } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { LoopRing } from '@/components/brand/loop-motif'
 import { Reveal } from '@/components/shared/reveal'
 import { categories } from '@/lib/data'
@@ -49,7 +48,7 @@ export function Hero() {
 
             <Reveal delay={0.24}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request" />}>
+                <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request-pickup" />}>
                   Request Waste Pickup
                   <ArrowRight data-icon="inline-end" />
                 </Button>
@@ -64,38 +63,6 @@ export function Hero() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.32}>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2.5">
-                    {['/images/avatar-1.webp', '/images/avatar-2.webp', '/images/avatar-3.webp'].map((src) => (
-                      <Avatar key={src} className="size-9 ring-2 ring-background">
-                        <AvatarImage src={src} alt="" />
-                        <AvatarFallback className="bg-mint text-xs text-forest">LN</AvatarFallback>
-                      </Avatar>
-                    ))}
-                    <span className="flex size-9 items-center justify-center rounded-full bg-forest text-[11px] font-semibold text-lime ring-2 ring-background">
-                      12k+
-                    </span>
-                  </div>
-                  <p className="text-sm leading-snug text-muted-foreground">
-                    <span className="font-semibold text-foreground">12,400+</span> homes &amp; businesses
-                    <br />
-                    relooping every week
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex" aria-hidden="true">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="size-4 fill-lime text-forest" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">4.9</span> average rating
-                  </p>
-                </div>
-              </div>
-            </Reveal>
           </div>
 
           <Reveal delay={0.15} y={32} className="relative">
@@ -126,33 +93,6 @@ export function Hero() {
                     <span className="relative inline-flex size-2 rounded-full bg-forest" />
                   </span>
                   3 pickups happening near you right now
-                </div>
-              </div>
-
-              <div className="animate-float absolute -top-5 -left-3 rotate-[-6deg] rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_18px_36px_-18px_rgba(15,61,46,0.5)] sm:-left-8">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-forest text-lime">
-                    <Recycle className="size-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-display text-lg leading-none font-bold text-foreground">4.2 t</p>
-                    <p className="text-[11px] text-muted-foreground">collected this week</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="animate-float-delayed absolute -right-2 bottom-16 rotate-[4deg] rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_18px_36px_-18px_rgba(15,61,46,0.5)] sm:-right-6">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-lime text-forest">
-                    <ShieldCheck className="size-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-display text-lg leading-none font-bold text-foreground">98%</p>
-                    <p className="text-[11px] text-muted-foreground">diverted from landfill</p>
-                  </div>
-                </div>
-                <div className="mt-2 h-1.5 w-36 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full w-[98%] rounded-full bg-forest" />
                 </div>
               </div>
 

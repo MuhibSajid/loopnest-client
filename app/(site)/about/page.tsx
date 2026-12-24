@@ -8,7 +8,6 @@ import { CtaBanner } from '@/components/site/cta-banner'
 import { SectionHeading } from '@/components/site/section-heading'
 import { Reveal } from '@/components/shared/reveal'
 import { LoopDivider, LoopRing } from '@/components/brand/loop-motif'
-import { team } from '@/lib/data'
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -39,28 +38,6 @@ const values = [
   },
 ]
 
-const milestones = [
-  {
-    year: '2023',
-    title: 'A garage, a scale and a van',
-    body: 'Amara and Daniel started collecting glass and cardboard for 40 households in Greenfield.',
-  },
-  {
-    year: '2024',
-    title: 'The first sorting hub',
-    body: 'We partnered with GreenLoop Materials Recovery Facility and launched per-kg pricing.',
-  },
-  {
-    year: '2025',
-    title: 'Five areas, three cities',
-    body: 'LoopNest expanded to Riverside, Old Town, Harbor District and Maple Heights.',
-  },
-  {
-    year: '2026',
-    title: '1.28M kg and counting',
-    body: 'More than 12,400 homes and businesses now reloop with us every week.',
-  },
-]
 
 export default function AboutPage() {
   return (
@@ -99,10 +76,6 @@ export default function AboutPage() {
               sizes="(min-width: 1024px) 640px, 100vw"
               className="aspect-[4/3] w-full rounded-[2rem] object-cover"
             />
-            <div className="absolute bottom-6 left-6 max-w-[15rem] rotate-[-2deg] rounded-2xl border-2 border-forest bg-lime px-4 py-3 text-forest shadow-[4px_4px_0_0_var(--forest)]">
-              <p className="font-display text-2xl leading-none font-bold">98%</p>
-              <p className="text-xs font-semibold">of collected waste diverted from landfill</p>
-            </div>
           </Reveal>
 
           <div className="flex flex-col justify-between gap-6">
@@ -147,31 +120,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-mint/50 py-16 lg:py-24">
-        <LoopRing className="pointer-events-none absolute -top-24 -right-24 size-80 text-forest/8" strokeWidth={5} />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Our story"
-            title={
-              <>
-                From one van to a <span className="marker-lime">city-wide loop</span>
-              </>
-            }
-            description="Four years, five neighbourhoods and a lot of crates later — the mission hasn’t changed."
-          />
-          <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {milestones.map((milestone, index) => (
-              <Reveal key={milestone.year} delay={index * 0.07}>
-                <li className="flex h-full flex-col gap-3 rounded-3xl border border-border/70 bg-card p-6">
-                  <span className="sticker w-fit -rotate-2">{milestone.year}</span>
-                  <h3 className="font-display text-xl leading-tight font-semibold">{milestone.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{milestone.body}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <SectionHeading
@@ -200,44 +148,9 @@ export default function AboutPage() {
 
       <LoopDivider className="pb-4" />
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
-        <SectionHeading
-          eyebrow="Meet the team"
-          title={
-            <>
-              The people behind the <span className="marker-lime">pickups</span>
-            </>
-          }
-          description="A small crew of logistics nerds, sustainability specialists and community organisers."
-          align="center"
-        />
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {team.map((member, index) => (
-            <Reveal key={member.name} delay={index * 0.07}>
-              <article className="lift flex h-full flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-card">
-                <div className="relative m-2 overflow-hidden rounded-[1.6rem]">
-                  <Image
-                    src={member.image}
-                    alt={`Portrait of ${member.name}, ${member.role} at LoopNest`}
-                    width={600}
-                    height={600}
-                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
-                    className="aspect-square w-full object-cover"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col gap-1.5 px-5 pt-2 pb-6">
-                  <h3 className="font-display text-xl font-semibold">{member.name}</h3>
-                  <p className="text-xs font-bold tracking-[0.16em] text-forest uppercase">{member.role}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{member.bio}</p>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </section>
 
       <CtaBanner
-        title="Join 12,400+ neighbours closing the loop"
+        title="Join us in closing the loop"
         description="Whether you have one bag of bottles or a whole office to sort, we’ll make the pickup fit your week."
       />
     </>

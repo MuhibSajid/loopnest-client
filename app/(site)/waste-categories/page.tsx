@@ -4,7 +4,8 @@ import { ArrowRight, Scale, ShieldCheck, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PageHero } from '@/components/site/page-hero'
 import { CtaBanner } from '@/components/site/cta-banner'
-import { CategoryExplorer } from '@/components/categories/category-explorer'
+import { CategoryGrid } from '@/components/categories/category-grid'
+import { getCategories } from '@/lib/public'
 import { Reveal } from '@/components/shared/reveal'
 
 export const metadata: Metadata = {
@@ -16,10 +17,12 @@ export const metadata: Metadata = {
 const notes = [
   { icon: Scale, title: 'Per-kg pricing', body: 'Pay only for the weight we record on site.' },
   { icon: ShieldCheck, title: 'Rinse and separate', body: 'A quick rinse and keeping materials apart keeps recycling rates high.' },
-  { icon: Sparkles, title: 'Mix categories', body: 'Add up to six categories to a single pickup request.' },
+  { icon: Sparkles, title: 'Mix categories', body: 'Add several categories to a single pickup request.' },
 ]
 
-export default function CategoriesPage() {
+export default async function CategoriesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const q = ((await searchParams).q ?? '').trim()
+  const categories = (await getCategories()).filter((c) => c.name.toLowerCase().includes(q.toLowerCase()))
   return (
     <>
       <PageHero
@@ -29,9 +32,9 @@ export default function CategoriesPage() {
             Know exactly what goes <span className="marker-lime">where</span>.
           </>
         }
-        description="Six material streams, each with its own per-kg rate and its own recycling route. Tap any card for accepted examples, what to leave out and how it gets recycled."
+        description="Each material has its own per-kg rate. See accepted examples below."
       >
-        <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request" />}>
+        <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request-pickup" />}>
           Request Pickup
           <ArrowRight data-icon="inline-end" />
         </Button>
@@ -64,12 +67,13 @@ export default function CategoriesPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
-        <CategoryExplorer />
+        <form className="mb-6"><input name="q" defaultValue={q} aria-label="Search categories" placeholder="Search categories" className="h-11 w-full rounded-xl border border-input bg-card px-3 text-sm" /></form>
+        <CategoryGrid categories={categories} />
       </section>
 
       <CtaBanner
         title="Have a mix of materials?"
-        description="Add up to six categories to one request — we’ll bring separate crates and weigh each stream on site."
+        description="Add several categories to one request — we’ll bring separate crates and weigh each stream on site."
       />
     </>
   )

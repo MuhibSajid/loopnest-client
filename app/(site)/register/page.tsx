@@ -12,7 +12,7 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Join 12,400+ homes and businesses relooping with LoopNest."
+      subtitle="Create your account and request your first pickup."
       footer={
         <>
           Already have an account?{' '}

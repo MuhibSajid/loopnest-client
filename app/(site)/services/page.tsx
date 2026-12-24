@@ -36,7 +36,7 @@ export default function ServicesPage() {
         }
         description="From a single bag of bottles to a full office fit-out, choose the service that matches your volume — every plan includes on-site weighing and a recycling receipt."
       >
-        <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request" />}>
+        <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request-pickup" />}>
           Request Pickup
           <ArrowRight data-icon="inline-end" />
         </Button>
@@ -86,7 +86,7 @@ export default function ServicesPage() {
                   </ul>
                   <Button
                     className="mt-auto h-11 w-full rounded-full text-sm font-semibold"
-                    render={<Link href="/dashboard/request" />}
+                    render={<Link href="/dashboard/request-pickup" />}
                   >
                     Request Pickup
                     <ArrowRight data-icon="inline-end" />

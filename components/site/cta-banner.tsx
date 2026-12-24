@@ -8,7 +8,7 @@ export function CtaBanner({
   title = 'Ready to close the loop at your doorstep?',
   description = 'Book a pickup in under two minutes. We weigh everything on site and send you a recycling receipt for every kilogram.',
   primaryLabel = 'Request Waste Pickup',
-  primaryHref = '/dashboard/request',
+  primaryHref = '/dashboard/request-pickup',
   secondaryLabel = 'Create an account',
   secondaryHref = '/register',
 }: {
