@@ -4,16 +4,28 @@ import { ArrowRight, Clock3, Leaf } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoopRing } from '@/components/brand/loop-motif'
 import { Reveal } from '@/components/shared/reveal'
-import { categories } from '@/lib/data'
+import { getCategories } from '@/lib/public'
 
-const marqueeItems = [...categories.map((c) => c.name), 'Same-week pickups', 'Recycling receipts']
+async function getAreaNames(): Promise<string[]> {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/areas`, { next: { revalidate: 60 } })
+    return res.ok ? (await res.json()).data.map((area: { name: string }) => area.name) : []
+  } catch {
+    return []
+  }
+}
 
-export function Hero() {
+export async function Hero() {
+  const [categories, areas] = await Promise.all([getCategories(), getAreaNames()])
+  const marqueeItems = [...categories.map((c) => c.name), 'Doorstep pickups', 'Recycling receipts']
+  // অনেক এলাকা থাকলে প্রথম তিনটির নাম, বাকিগুলো সংখ্যায়
+  const served = areas.slice(0, 3).join(', ') + (areas.length > 3 ? ` +${areas.length - 3} more` : '')
+
   return (
     <section className="relative overflow-hidden">
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -top-40 left-1/2 h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--lime)_28%,transparent),transparent)]"
+        className="pointer-events-none absolute -top-40 left-1/2 h-144 w-240 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--lime)_28%,transparent),transparent)]"
         aria-hidden="true"
       />
 
@@ -27,7 +39,7 @@ export function Hero() {
                   Collect. Sort. Reloop.
                 </span>
                 <span className="text-sm font-medium text-muted-foreground">
-                  Doorstep recycling in Maple City &amp; Port Vale
+                  {served ? `Doorstep recycling in ${served}` : 'Doorstep recycling made simple'}
                 </span>
               </div>
             </Reveal>
@@ -84,22 +96,22 @@ export function Hero() {
                   height={750}
                   priority
                   sizes="(min-width: 1024px) 560px, 100vw"
-                  className="aspect-[4/3] w-full object-cover"
+                  className="aspect-4/3 w-full object-cover"
                 />
-                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-forest/50 to-transparent" aria-hidden="true" />
+                <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-forest/50 to-transparent" aria-hidden="true" />
                 <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-cream/95 px-3 py-1.5 text-xs font-semibold text-forest shadow-lg backdrop-blur">
                   <span className="relative flex size-2">
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-forest/50" />
                     <span className="relative inline-flex size-2 rounded-full bg-forest" />
                   </span>
-                  3 pickups happening near you right now
+                  Weighed at your doorstep
                 </div>
               </div>
 
               <div className="animate-float absolute -top-4 right-4 rotate-[5deg] rounded-full border-2 border-forest bg-lime px-3.5 py-1.5 text-xs font-bold text-forest shadow-[3px_3px_0_0_var(--forest)] sm:right-10">
                 <span className="flex items-center gap-1.5">
                   <Clock3 className="size-3.5" aria-hidden="true" />
-                  Pickup in 24h
+                  Pick your slot
                 </span>
               </div>
             </div>

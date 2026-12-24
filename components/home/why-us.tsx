@@ -1,11 +1,31 @@
-import { CalendarCheck, CircleDollarSign, FileCheck2, ListChecks, ShieldCheck, Sparkles } from 'lucide-react'
+import { CalendarCheck, Check, CircleDollarSign, FileCheck2, ListChecks, ShieldCheck, Sparkles } from 'lucide-react'
 import { SectionHeading } from '@/components/site/section-heading'
 import { Reveal } from '@/components/shared/reveal'
 import { LoopRing } from '@/components/brand/loop-motif'
 import { CategoryIcon } from '@/lib/icons'
-import { categories } from '@/lib/data'
+import { getCategories } from '@/lib/public'
+import type { Category } from '@/lib/data'
 
-export function WhyUs() {
+// API-র ক্যাটাগরিতে আইকন নেই, তাই নাম দেখে আইকন বাছা হয়
+function iconFor(name: string): Category['icon'] {
+  const n = name.toLowerCase()
+  if (n.includes('paper')) return 'paper'
+  if (n.includes('glass')) return 'glass'
+  if (n.includes('metal')) return 'metal'
+  if (n.includes('organic')) return 'organic'
+  if (n.includes('e-waste')) return 'ewaste'
+  return 'plastic'
+}
+
+const checks = [
+  'Operator accounts are created by the LoopNest admin',
+  'Every item is weighed at your doorstep',
+  'A collection photo can be attached as proof',
+]
+
+export async function WhyUs() {
+  const categories = await getCategories()
+
   return (
     <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8 lg:pb-28">
       <div className="relative overflow-hidden rounded-[2.5rem] border border-border/70 bg-mint/60 p-6 sm:p-10 lg:p-12">
@@ -43,11 +63,11 @@ export function WhyUs() {
                 <div className="relative grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {categories.map((category) => (
                     <div
-                      key={category.id}
+                      key={category._id}
                       className="flex items-center gap-2 rounded-2xl border border-cream/10 bg-cream/5 px-3 py-2.5 text-sm font-medium"
                     >
                       <span className="flex size-7 items-center justify-center rounded-lg bg-lime/15 text-lime">
-                        <CategoryIcon icon={category.icon} className="size-4" />
+                        <CategoryIcon icon={iconFor(category.name)} className="size-4" />
                       </span>
                       <span className="truncate">{category.name}</span>
                     </div>
@@ -69,12 +89,12 @@ export function WhyUs() {
                 </p>
                 <div className="mt-auto flex flex-col gap-2">
                   {categories.slice(0, 3).map((category) => (
-                    <div key={category.id} className="flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm">
+                    <div key={category._id} className="flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2 text-sm">
                       <span className="flex items-center gap-2 font-medium">
-                        <CategoryIcon icon={category.icon} className="size-4 text-forest" />
+                        <CategoryIcon icon={iconFor(category.name)} className="size-4 text-forest" />
                         {category.name}
                       </span>
-                      <span className="font-semibold tabular-nums">${category.pricePerKg.toFixed(2)} / kg</span>
+                      <span className="font-semibold tabular-nums">৳{category.pricePerKg.toFixed(2)} / kg</span>
                     </div>
                   ))}
                 </div>
@@ -90,24 +110,16 @@ export function WhyUs() {
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Every operator is background-checked, trained on sorting standards and rated after each pickup.
+                  Only operators added by our team can be assigned to your pickup.
                 </p>
-                <div className="mt-auto flex items-center gap-3">
-                  <div className="flex -space-x-2">
-                    {['DO', 'SM', 'KM', 'PN'].map((initials, i) => (
-                      <span
-                        key={initials}
-                        className="flex size-9 items-center justify-center rounded-full border-2 border-card text-[11px] font-bold text-forest"
-                        style={{ backgroundColor: ['#C6F432', '#DDEBDD', '#F6D9C9', '#CFE6EF'][i] }}
-                      >
-                        {initials}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">4.8 / 5</span> average operator rating
-                  </p>
-                </div>
+                <ul className="mt-auto flex flex-col gap-2 text-sm font-medium">
+                  {checks.map((check) => (
+                    <li key={check} className="flex items-center gap-2">
+                      <Check className="size-4 shrink-0 text-forest" aria-hidden="true" />
+                      {check}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </Reveal>
 
@@ -135,11 +147,11 @@ export function WhyUs() {
                 </span>
                 <h3 className="font-display text-lg font-semibold">Recycling receipts</h3>
                 <p className="text-sm leading-relaxed text-foreground/70">
-                  After sorting you get a receipt: how many kg were recycled, composted or safely disposed of.
+                  After sorting you get a receipt: how many kg were recyclable and how many were not.
                 </p>
                 <div className="mt-auto rounded-xl border border-forest/15 bg-card/80 px-3 py-2 text-xs">
                   <div className="flex items-center justify-between font-semibold">
-                    <span>LN-2026-0184</span>
+                    <span>Sample receipt</span>
                     <span className="text-forest">15.6 kg recycled</span>
                   </div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -154,19 +166,14 @@ export function WhyUs() {
                 <span className="flex size-10 items-center justify-center rounded-xl bg-[color-mix(in_oklab,var(--terracotta)_16%,transparent)] text-[color-mix(in_oklab,var(--terracotta)_70%,var(--foreground))]">
                   <CalendarCheck className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="font-display text-lg font-semibold">Same-week pickups</h3>
+                <h3 className="font-display text-lg font-semibold">Pick your own slot</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Book today and choose a morning, afternoon or evening slot — most areas are served within 48 hours.
+                  Choose a preferred date and one of four time slots when you request a pickup.
                 </p>
-                <div className="mt-auto flex gap-1.5" aria-hidden="true">
-                  {['M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
-                    <span
-                      key={i}
-                      className={`flex h-8 flex-1 items-center justify-center rounded-lg text-xs font-bold ${
-                        i === 3 ? 'bg-forest text-lime' : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {day}
+                <div className="mt-auto grid grid-cols-2 gap-1.5 text-center text-xs font-bold">
+                  {['9 – 11 AM', '11 AM – 1 PM', '2 – 4 PM', '4 – 6 PM'].map((slot) => (
+                    <span key={slot} className="rounded-lg bg-muted py-2 text-muted-foreground">
+                      {slot}
                     </span>
                   ))}
                 </div>
