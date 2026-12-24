@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ClipboardList, LayoutDashboard, LogOut, Menu, PackagePlus, Shapes, UserRound, Users } from "lucide-react";
+import { Bell, ClipboardList, LayoutDashboard, LogOut, Menu, PackagePlus, Shapes, UserRound, Users, Wallet } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { NotificationsMenu } from "@/components/shared/notifications";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,9 @@ const nav = {
     ["/dashboard", "Overview", LayoutDashboard],
     ["/dashboard/request-pickup", "Request pickup", PackagePlus],
     ["/dashboard/requests", "My requests", ClipboardList],
+    ["/dashboard/payments", "Payments", Wallet],
     ["/dashboard/notifications", "Notifications", Bell],
-    ["/profile", "Profile", UserRound],
+    ["/dashboard/profile", "Profile", UserRound],
   ],
   operator: [
     ["/operator/dashboard", "My pickups", ClipboardList],
