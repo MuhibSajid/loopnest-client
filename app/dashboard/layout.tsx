@@ -7,7 +7,9 @@ import { Navbar } from "@/components/site/navbar";
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
-  if ((session.user as { role?: string }).role !== "customer") redirect("/");
+  const role = (session.user as { role?: string }).role;
+  if (role === "operator") redirect("/operator/dashboard");
+  if (role !== "customer") redirect("/");
 
   return (
     <>
