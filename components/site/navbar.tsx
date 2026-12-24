@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { LogOut, Menu } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -20,12 +20,16 @@ const links = [
 export function Navbar() {
   const { data: session } = useSession()
   const signedIn = Boolean(session)
-  const logout = async () => {
-    await signOut()
-    window.location.assign('/')
-  }
+  const router = useRouter()
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  const logout = async () => {
+    await signOut()
+    setMobileOpen(false)
+    router.push('/')
+    router.refresh()
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl">
@@ -55,7 +59,9 @@ export function Navbar() {
           {signedIn ? (
             <>
               <Link href="/dashboard" className="text-sm font-semibold hover:underline">Dashboard</Link>
-              <span className="max-w-40 truncate text-sm font-semibold">{session?.user.name}</span>
+              <Link href="/profile" className="max-w-40 truncate text-sm font-semibold hover:underline">
+                {session?.user.name}
+              </Link>
               <Button variant="outline" className="rounded-full" onClick={logout}>
                 <LogOut data-icon="inline-start" />
                 Logout
@@ -108,11 +114,16 @@ export function Navbar() {
             <div className="mt-auto flex flex-col gap-2 border-t border-border/70 p-4">
               {signedIn ? (
                 <>
-                <Link href="/dashboard" className="rounded-xl px-4 py-2 font-semibold">Dashboard</Link>
-                <Button variant="outline" className="w-full rounded-xl" onClick={logout}>
-                  <LogOut data-icon="inline-start" />
-                  Logout
-                </Button>
+                  <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="rounded-xl px-4 py-2 font-semibold">
+                    Dashboard
+                  </Link>
+                  <Link href="/profile" onClick={() => setMobileOpen(false)} className="rounded-xl px-4 py-2 font-semibold">
+                    Profile
+                  </Link>
+                  <Button variant="outline" className="w-full rounded-xl" onClick={logout}>
+                    <LogOut data-icon="inline-start" />
+                    Logout
+                  </Button>
                 </>
               ) : (
                 <>
