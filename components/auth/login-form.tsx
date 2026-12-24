@@ -38,7 +38,7 @@ export function LoginForm() {
     setLoading(false)
     if (error) return toast.error(error.message ?? 'Sign in failed')
     toast.success('Signed in')
-    router.push('/')
+    router.push('/dashboard')
     router.refresh()
   }
 
@@ -113,7 +113,7 @@ export function LoginForm() {
         type="button"
         variant="outline"
         className="h-11 w-full rounded-full border-forest/20 bg-background text-sm font-semibold"
-        onClick={() => signIn.social({ provider: 'google', callbackURL: '/' })}
+        onClick={() => signIn.social({ provider: 'google', callbackURL: '/dashboard' })}
       >
         <GoogleIcon className="size-4" />
         Continue with Google

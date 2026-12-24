@@ -54,6 +54,7 @@ export function Navbar() {
         <div className="hidden items-center gap-2 lg:flex">
           {signedIn ? (
             <>
+              <Link href="/dashboard" className="text-sm font-semibold hover:underline">Dashboard</Link>
               <span className="max-w-40 truncate text-sm font-semibold">{session?.user.name}</span>
               <Button variant="outline" className="rounded-full" onClick={logout}>
                 <LogOut data-icon="inline-start" />
@@ -106,10 +107,13 @@ export function Navbar() {
             </nav>
             <div className="mt-auto flex flex-col gap-2 border-t border-border/70 p-4">
               {signedIn ? (
+                <>
+                <Link href="/dashboard" className="rounded-xl px-4 py-2 font-semibold">Dashboard</Link>
                 <Button variant="outline" className="w-full rounded-xl" onClick={logout}>
                   <LogOut data-icon="inline-start" />
                   Logout
                 </Button>
+                </>
               ) : (
                 <>
                   <Button className="w-full rounded-xl" render={<Link href="/register" />}>

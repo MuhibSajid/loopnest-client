@@ -57,7 +57,7 @@ export function RegisterForm() {
       }
     }
     toast.success('Account created')
-    router.push('/')
+    router.push('/dashboard')
     router.refresh()
   }
 
@@ -183,7 +183,7 @@ export function RegisterForm() {
         type="button"
         variant="outline"
         className="h-11 w-full rounded-full border-forest/20 bg-background text-sm font-semibold"
-        onClick={() => signIn.social({ provider: 'google', callbackURL: '/' })}
+        onClick={() => signIn.social({ provider: 'google', callbackURL: '/dashboard' })}
       >
         <GoogleIcon className="size-4" />
         Continue with Google
