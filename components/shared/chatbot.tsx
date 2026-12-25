@@ -24,46 +24,26 @@ const suggestions = [
 const greeting: ChatMessage = {
   id: 0,
   role: 'assistant',
-  text: 'Hi! I’m the LoopNest Assistant. Ask me about sorting rules, pricing, pickup areas or payments.',
+  text: 'Hi! I’m the LoopNest Assistant. Ask me about sorting, recycling, pricing or how pickups work.',
 }
 
-function getReply(input: string): { text: string; error?: boolean } {
-  const text = input.toLowerCase()
-  if (text.includes('error') || text.includes('fail')) {
-    return { text: 'Something went wrong while fetching that answer.', error: true }
-  }
-  if (text.includes('glass')) {
-    return {
-      text: 'Rinse bottles and jars, remove metal lids (they go in Metal), and keep mirrors, ceramics and Pyrex out — those aren’t accepted. Glass is $0.25 per kg.',
-    }
-  }
-  if (text.includes('price') || text.includes('pricing') || text.includes('cost') || text.includes('fee')) {
-    return {
-      text: 'Pricing is per kg: Plastic $0.45, Paper $0.30, Glass $0.25, Metal $0.60, Organic $0.15 and E-Waste $1.20. A flat $2.50 service fee is added to each pickup, and the final fee uses the actual collected weight.',
-    }
-  }
-  if (text.includes('area') || text.includes('serve') || text.includes('where')) {
-    return {
-      text: 'We currently collect in Greenfield, Riverside, Old Town, Harbor District and Maple Heights. Northgate is onboarding soon.',
-    }
-  }
-  if (text.includes('e-waste') || text.includes('electronic') || text.includes('phone') || text.includes('laptop')) {
-    return {
-      text: 'Yes — phones, chargers, cables, keyboards, headphones and small appliances go in E-Waste at $1.20 per kg. Please keep swollen batteries out and bag cables separately.',
-    }
-  }
-  if (text.includes('pickup') || text.includes('book') || text.includes('request')) {
-    return {
-      text: 'Open Request Pickup in your dashboard, choose your categories, add an estimated weight and photo, then pick a date and time slot. You’ll get a request number to track every step.',
-    }
-  }
-  if (text.includes('pay') || text.includes('card') || text.includes('refund')) {
-    return {
-      text: 'Once the operator records the actual weight, your final fee appears under Payments. You can pay by card, mobile money or bank transfer.',
-    }
-  }
-  return {
-    text: 'I can help with sorting rules, per-kg pricing, pickup areas, payments and how the collection flow works. What would you like to know?',
+async function getReply(history: ChatMessage[]): Promise<{ text: string; error?: boolean }> {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: history
+          .filter((m) => m.id !== 0 && !m.error)
+          .slice(-11)
+          .map((m) => ({ role: m.role, text: m.text.slice(0, 2000) })),
+      }),
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok) return { text: data?.message ?? 'Something went wrong. Please try again.', error: true }
+    return { text: data.data.reply }
+  } catch {
+    return { text: 'Cannot reach the assistant. Check your connection.', error: true }
   }
 }
 
@@ -74,7 +54,6 @@ export function Chatbot({ className }: { className?: string }) {
   const [typing, setTyping] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const nextId = useRef(1)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -91,28 +70,20 @@ export function Chatbot({ className }: { className?: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current)
-  }, [])
-
-  const respond = (userText: string) => {
+  const respond = async (history: ChatMessage[]) => {
     setTyping(true)
-    timerRef.current = setTimeout(() => {
-      const reply = getReply(userText)
-      setMessages((prev) => [
-        ...prev,
-        { id: nextId.current++, role: 'assistant', text: reply.text, error: reply.error },
-      ])
-      setTyping(false)
-    }, 950)
+    const reply = await getReply(history)
+    setMessages((prev) => [...prev, { id: nextId.current++, role: 'assistant', ...reply }])
+    setTyping(false)
   }
 
   const send = (raw: string) => {
     const text = raw.trim()
     if (!text || typing) return
-    setMessages((prev) => [...prev, { id: nextId.current++, role: 'user', text }])
+    const history: ChatMessage[] = [...messages, { id: nextId.current++, role: 'user', text }]
+    setMessages(history)
     setInput('')
-    respond(text)
+    void respond(history)
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -121,10 +92,10 @@ export function Chatbot({ className }: { className?: string }) {
   }
 
   const retryLast = () => {
-    const lastUser = [...messages].reverse().find((m) => m.role === 'user')
-    if (!lastUser) return
-    setMessages((prev) => prev.filter((m) => !m.error))
-    respond(lastUser.text)
+    if (typing) return
+    const history = messages.filter((m) => !m.error)
+    setMessages(history)
+    void respond(history)
   }
 
   return (
@@ -139,7 +110,7 @@ export function Chatbot({ className }: { className?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 bottom-[4.5rem] flex h-[min(34rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-[0_30px_70px_-24px_rgba(15,61,46,0.55)]"
+            className="absolute right-0 bottom-18 flex h-[min(34rem,calc(100dvh-7rem))] w-[min(24rem,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-[0_30px_70px_-24px_rgba(15,61,46,0.55)]"
           >
             <div className="flex items-center gap-3 bg-forest px-4 py-3.5 text-cream">
               <div className="relative">
@@ -172,7 +143,7 @@ export function Chatbot({ className }: { className?: string }) {
                 >
                   <div
                     className={cn(
-                      'rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed',
+                      'rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap',
                       message.role === 'user'
                         ? 'rounded-br-md bg-forest text-cream'
                         : message.error
@@ -223,6 +194,7 @@ export function Chatbot({ className }: { className?: string }) {
                   id="loopnest-chat-input"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  maxLength={2000}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       if (e.nativeEvent.isComposing || e.keyCode === 229) return

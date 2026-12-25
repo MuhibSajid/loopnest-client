@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, ClipboardList, LayoutDashboard, LogOut, MapPin, Menu, PackagePlus, Recycle, Shapes, UserRound, Users, Wallet } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
+import { Chatbot } from "@/components/shared/chatbot";
 import { NotificationsMenu } from "@/components/shared/notifications";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -100,6 +101,7 @@ export function DashboardShell({ role, name, children }: { role: Role; name: str
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl px-4 py-8">{children}</main>
+        {role === "customer" && <Chatbot />}
       </div>
     </div>
   );
