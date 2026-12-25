@@ -2,14 +2,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PaymentBadge, StatusBadge } from "@/components/shared/status-badge";
+import type { PaymentStatus, RequestStatus } from "@/lib/data";
 import { call, card, field, taka } from "@/lib/customer";
+
+type Item = { _id: string; categoryName: string; estimatedWeight: number; actualWeight?: number; recyclableWeight?: number; image?: string };
+type Pickup = {
+  _id: string; requestNo: string; status: RequestStatus; paymentStatus: PaymentStatus;
+  customerName: string; customerEmail: string; customerPhone?: string; pickupAddress: string; areaName: string;
+  preferredDate: string; preferredTimeSlot: string; scheduledDate?: string; scheduledTimeSlot?: string;
+  instructions?: string; rejectionReason?: string; operatorId?: string; operatorName?: string;
+  estimatedFee: number; finalFee?: number; items: Item[];
+};
+type Operator = { _id?: string; id?: string; name: string };
 
 const STATUSES = ["REQUESTED", "APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "REJECTED", "CANCELLED"];
 
 export default function AdminRequests() {
-  const [list, setList] = useState<any[]>();
-  const [operators, setOperators] = useState<any[]>([]);
+  const [list, setList] = useState<Pickup[]>();
+  const [operators, setOperators] = useState<Operator[]>([]);
   const [status, setStatus] = useState("");
+  const [payment, setPayment] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -17,9 +30,10 @@ export default function AdminRequests() {
   const load = useCallback(() => {
     const q = new URLSearchParams({ page: String(page) });
     if (status) q.set("status", status);
+    if (payment) q.set("paymentStatus", payment);
     if (search) q.set("search", search);
     call(`/api/admin/requests?${q}`).then((r) => { setList(r.data); setPages(r.meta.totalPages || 1); }).catch((e) => toast.error(e.message));
-  }, [page, status, search]);
+  }, [page, status, search, payment]);
   useEffect(load, [load]);
   useEffect(() => { call("/api/admin/operators?status=active&limit=100").then((r) => setOperators(r.data)).catch((e) => toast.error(e.message)); }, []);
 
@@ -32,22 +46,40 @@ export default function AdminRequests() {
     <div className="grid gap-4">
       <div className="flex flex-wrap gap-2">
         <input aria-label="Search" placeholder="Search request no, customer" className={`${field} flex-1`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-        <select aria-label="Status" className={`${field} !w-52`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+        <select aria-label="Status" className={`${field} w-52!`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">All statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+        </select>
+        <select aria-label="Payment status" className={`${field} w-44!`} value={payment} onChange={(e) => { setPayment(e.target.value); setPage(1); }}>
+          <option value="">All payments</option>
+          {["UNPAID", "PENDING", "PAID", "FAILED"].map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
       {!list ? <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
         <article key={r._id} className={`${card} grid gap-2`}>
-          <p className="font-bold">{r.requestNo} <span className="ml-2 rounded-full bg-accent px-3 py-1 text-xs">{r.status.replaceAll("_", " ")}</span></p>
+          <div className="flex flex-wrap items-center gap-2"><b>{r.requestNo}</b><StatusBadge status={r.status} /><PaymentBadge status={r.paymentStatus} /></div>
           <p className="text-sm">{r.customerName} · {r.areaName} · {r.preferredDate.slice(0, 10)} · {taka(r.finalFee ?? r.estimatedFee)} · {r.operatorName ?? "No operator"}</p>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-semibold">View details</summary>
+            <div className="grid gap-1 pt-2">
+              <p>Customer: {r.customerName}, {r.customerEmail} {r.customerPhone}</p>
+              <p>Address: {r.pickupAddress}, {r.areaName}</p>
+              <p>Preferred: {r.preferredDate.slice(0, 10)}, {r.preferredTimeSlot}</p>
+              {r.scheduledDate && <p>Scheduled: {r.scheduledDate.slice(0, 10)}, {r.scheduledTimeSlot}</p>}
+              {r.instructions && <p>Instructions: {r.instructions}</p>}
+              {r.rejectionReason && <p>Rejection reason: {r.rejectionReason}</p>}
+              {r.items.map((i) => (
+                <p key={i._id}>{i.categoryName}: estimated {i.estimatedWeight} kg{i.actualWeight != null && `, actual ${i.actualWeight} kg`}{i.recyclableWeight != null && `, recycled ${i.recyclableWeight} kg`}{i.image && <> (<a href={i.image} target="_blank" rel="noreferrer" className="underline">photo</a>)</>}</p>
+              ))}
+            </div>
+          </details>
           <div className="flex flex-wrap gap-2">
             {r.status === "REQUESTED" && <Button onClick={() => act(r._id, "approve")}>Approve</Button>}
-            {["REQUESTED", "APPROVED"].includes(r.status) && (
+            {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
               <Button variant="outline" onClick={() => { const reason = window.prompt("Reason for rejection"); if (reason) act(r._id, "reject", { reason }); }}>Reject</Button>
             )}
             {["APPROVED", "SCHEDULED"].includes(r.status) && (
-              <select aria-label="Assign operator" className={`${field} !w-56`} value={r.operatorId ?? ""} onChange={(e) => e.target.value && act(r._id, "assign", { operatorId: e.target.value })}>
+              <select aria-label="Assign operator" className={`${field} w-56!`} value={r.operatorId ?? ""} onChange={(e) => e.target.value && act(r._id, "assign", { operatorId: e.target.value })}>
                 <option value="">Assign operator</option>
                 {operators.map((o) => <option key={o._id ?? o.id} value={o._id ?? o.id}>{o.name}</option>)}
               </select>

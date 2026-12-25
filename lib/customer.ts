@@ -6,6 +6,7 @@ export type Pickup = {
   items: { categoryName: string; estimatedWeight: number; actualWeight?: number }[];
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function call<T = any>(path: string, init?: RequestInit): Promise<T> {
   const res = await apiFetch(path, init);
   const body = await res.json().catch(() => null);

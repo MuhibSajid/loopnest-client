@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, ClipboardList, LayoutDashboard, LogOut, Menu, PackagePlus, Recycle, Shapes, UserRound, Users, Wallet } from "lucide-react";
+import { Bell, ClipboardList, LayoutDashboard, LogOut, MapPin, Menu, PackagePlus, Recycle, Shapes, UserRound, Users, Wallet } from "lucide-react";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { NotificationsMenu } from "@/components/shared/notifications";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,9 @@ const nav = {
     ["/admin/dashboard", "Overview", LayoutDashboard],
     ["/admin/requests", "Requests", ClipboardList],
     ["/admin/operators", "Operators", Users],
-    ["/admin/catalog", "Catalog", Shapes],
+    ["/admin/categories", "Categories", Shapes],
+    ["/admin/areas", "Areas", MapPin],
+    ["/admin/recycling-centers", "Recycling centers", Recycle],
     ["/admin/notifications", "Notifications", Bell],
     ["/profile", "Profile", UserRound],
   ],

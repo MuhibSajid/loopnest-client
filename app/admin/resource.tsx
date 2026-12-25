@@ -3,13 +3,19 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { call, card, field } from "@/lib/customer";
+import { uploadImage } from "@/lib/upload";
 
-export type Field = { name: string; label: string; type?: "number" | "url" | "email" | "password" | "tel" | "list"; optional?: boolean; createOnly?: boolean };
+export type Field = { name: string; label: string; type?: "number" | "url" | "email" | "password" | "tel" | "list" | "image"; optional?: boolean; createOnly?: boolean };
+
+type Row = {
+  _id?: string; id?: string; name: string; email?: string; city?: string; location?: string; pricePerKg?: number;
+  description?: string; image?: string; examples?: string[]; isActive?: boolean; [key: string]: unknown;
+};
 
 export function Resource({ title, path, createPath, fields, canDelete = true }: { title: string; path: string; createPath?: string; fields: Field[]; canDelete?: boolean }) {
-  const [list, setList] = useState<any[]>([]);
-  const [editing, setEditing] = useState<any>(null);
-  const idOf = (x: any) => x._id ?? x.id;
+  const [list, setList] = useState<Row[]>([]);
+  const [editing, setEditing] = useState<Row | null>(null);
+  const idOf = (x: Row) => x._id ?? x.id;
 
   const load = useCallback(() => {
     call(`${path}?limit=100`).then((r) => setList(r.data)).catch((e) => toast.error(e.message));
@@ -29,6 +35,14 @@ export function Resource({ title, path, createPath, fields, canDelete = true }: 
     for (const f of fields) {
       if (editing && f.createOnly) continue;
       const v = String(form.get(f.name) ?? "").trim();
+      if (f.type === "image") {
+        const file = form.get(f.name) as File;
+        if (file.size) {
+          try { body[f.name] = await uploadImage(file); }
+          catch (err) { return void toast.error((err as Error).message); }
+        }
+        continue;
+      }
       body[f.name] = f.type === "number" ? Number(v) : f.type === "list" ? v.split(",").map((s) => s.trim()).filter(Boolean) : v;
     }
     const ok = await run(async () => {
@@ -48,10 +62,14 @@ export function Resource({ title, path, createPath, fields, canDelete = true }: 
     <section className="mb-10 grid gap-3">
       <h2 className="text-xl font-bold">{title}</h2>
       <form key={editing ? idOf(editing) : "new"} onSubmit={submit} className={`${card} grid gap-2 sm:grid-cols-2`}>
-        {fields.filter((f) => !(editing && f.createOnly)).map((f) => (
+        {fields.filter((f) => !(editing && f.createOnly)).map((f) => f.type === "image" ? (
+          <label key={f.name} className="text-sm">{f.label}{editing && " (leave empty to keep current)"}
+            <input name={f.name} type="file" required={!editing} accept="image/jpeg,image/png,image/webp" className="mt-1 block max-w-full" />
+          </label>
+        ) : (
           <input key={f.name} name={f.name} aria-label={f.label} placeholder={f.label} required={!f.optional} className={field}
             type={!f.type || f.type === "list" ? "text" : f.type} step={f.type === "number" ? "0.01" : undefined}
-            defaultValue={Array.isArray(editing?.[f.name]) ? editing[f.name].join(", ") : editing?.[f.name] ?? ""} />
+            defaultValue={[editing?.[f.name] ?? ""].flat().join(", ")} />
         ))}
         <div className="flex gap-2">
           <Button type="submit">{editing ? "Update" : "Add"}</Button>
@@ -61,6 +79,15 @@ export function Resource({ title, path, createPath, fields, canDelete = true }: 
       {list.map((x) => (
         <div key={idOf(x)} className={`${card} flex flex-wrap items-center justify-between gap-2`}>
           <p className="text-sm"><b>{x.name}</b> · {x.email ?? x.city ?? x.location ?? `৳${x.pricePerKg}/kg`} · {x.isActive === false ? "Inactive" : "Active"}</p>
+          {(x.description || x.image) && (
+            <details className="order-last w-full text-sm">
+              <summary className="cursor-pointer font-semibold">View details</summary>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {x.image && <img src={x.image} alt={x.name} className="my-2 size-28 rounded-xl object-cover" />}
+              <p>{x.description}</p>
+              {!!x.examples?.length && <p>Examples: {x.examples.join(", ")}</p>}
+            </details>
+          )}
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setEditing(x)}>Edit</Button>
             <Button variant="outline" onClick={() => run(() => call(`${path}/${idOf(x)}`, { method: "PATCH", body: JSON.stringify({ isActive: x.isActive === false }) }))}>
