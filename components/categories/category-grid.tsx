@@ -11,7 +11,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((c) => (
-        <article key={c._id} className="flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card">
+        <article key={c._id} id={c._id} className="flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card">
           <img src={c.image} alt={c.name} className="aspect-4/3 w-full bg-muted object-cover" />
           <div className="flex flex-1 flex-col gap-2 p-5">
             <h3 className="font-display text-xl font-semibold">{c.name}</h3>

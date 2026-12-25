@@ -8,17 +8,28 @@ import { CtaBanner } from '@/components/site/cta-banner'
 import { SectionHeading } from '@/components/site/section-heading'
 import { Reveal } from '@/components/shared/reveal'
 import { LoopRing } from '@/components/brand/loop-motif'
-import { services } from '@/lib/data'
 
 export const metadata: Metadata = {
   title: 'Services',
   description:
-    'Household pickups, business recycling plans and bulk clear-outs — LoopNest collects, weighs and recycles with transparent per-kg pricing.',
+    'Household pickups, business collections and bulk clear-outs — LoopNest collects, weighs and recycles with transparent per-kg pricing.',
 }
+
+const services = [
+  { id: 'household', name: 'Household Pickup', tagline: 'For homes and apartments', image: '/images/service-household.webp',
+    description: 'Request a doorstep pickup for everyday recyclables. The operator records the actual weight on collection.',
+    features: ['Choose your date and time slot', 'Multiple categories per request', 'Live status timeline'] },
+  { id: 'business', name: 'Business & Office', tagline: 'For cafés, offices and shops', image: '/images/service-business.webp',
+    description: 'Clear paper, plastic, glass and metal from your workplace with a pickup request whenever you need one.',
+    features: ['Pickup on request', 'Price per kg', 'Payment history'] },
+  { id: 'bulk', name: 'Bulk Collection', tagline: 'For moves and clear-outs', image: '/images/service-bulk.webp',
+    description: 'Send larger volumes of accepted categories in a single request, with a photo for each item.',
+    features: ['Up to 10 items per request', 'Photos of your waste', 'Final fee by actual weight'] },
+]
 
 const steps = [
   { icon: ClipboardList, title: 'Tell us what you have', body: 'Pick your categories and an estimated weight in the request wizard.' },
-  { icon: CalendarClock, title: 'Choose a slot', body: 'Morning, afternoon or evening — Monday to Saturday.' },
+  { icon: CalendarClock, title: 'Choose a slot', body: 'Pick the date and time slot that suits you.' },
   { icon: Truck, title: 'We collect', body: 'A trained operator arrives, weighs on site and records proof.' },
   { icon: Scale, title: 'Pay for what we weigh', body: 'Your final fee uses the actual weight, not the estimate.' },
   { icon: PackageCheck, title: 'Get your receipt', body: 'See how much was recycled and where it went.' },
@@ -34,7 +45,7 @@ export default function ServicesPage() {
             Pickups that fit <span className="marker-lime">your</span> week.
           </>
         }
-        description="From a single bag of bottles to a full office fit-out, choose the service that matches your volume — every plan includes on-site weighing and a recycling receipt."
+        description="From a single bag of bottles to a full office fit-out, choose the service that matches your volume — every pickup is weighed on collection."
       >
         <Button size="lg" className="h-12 rounded-full px-6 text-base font-semibold" render={<Link href="/dashboard/request-pickup" />}>
           Request Pickup
@@ -62,17 +73,12 @@ export default function ServicesPage() {
                     width={900}
                     height={675}
                     sizes="(min-width: 1024px) 400px, 100vw"
-                    className="aspect-[4/3] w-full object-cover"
+                    className="aspect-4/3 w-full object-cover"
                   />
                   <span className="sticker absolute top-4 left-4 -rotate-2 bg-card">{service.tagline}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-4 px-6 pt-3 pb-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="font-display text-2xl leading-tight font-bold">{service.name}</h2>
-                    <span className="shrink-0 rounded-full bg-forest px-3 py-1 text-xs font-semibold text-lime">
-                      {service.price}
-                    </span>
-                  </div>
+                  <h2 className="font-display text-2xl leading-tight font-bold">{service.name}</h2>
                   <p className="text-sm leading-relaxed text-muted-foreground">{service.description}</p>
                   <ul className="flex flex-col gap-2">
                     {service.features.map((feature) => (
@@ -108,7 +114,7 @@ export default function ServicesPage() {
               How every service works
             </span>
             <h2 className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl">
-              One simple loop, whichever plan you choose.
+              One simple loop, whichever service you need.
             </h2>
           </div>
           <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
@@ -152,11 +158,11 @@ export default function ServicesPage() {
             },
             {
               q: 'Which areas do you serve?',
-              a: 'We currently collect in Greenfield, Riverside, Old Town, Harbor District and Maple Heights across Maple City and Port Vale. Northgate is onboarding soon.',
+              a: 'The areas we serve are listed in the pickup request form. You can also ask the LoopNest Assistant.',
             },
             {
               q: 'What happens to my waste?',
-              a: 'Every batch is sorted at a partner facility. Recyclables are baled and sent to reprocessors, organics are composted, and e-waste is dismantled by certified partners. Your receipt shows the split.',
+              a: 'It is sorted into recyclable and non-recyclable portions and sent to a recycling center. Your request details show the split.',
             },
           ].map((item, index) => (
             <Reveal key={item.q} delay={index * 0.05}>
@@ -171,7 +177,7 @@ export default function ServicesPage() {
 
       <CtaBanner
         title="Not sure which service fits?"
-        description="Start with a household pickup — you can add categories, change the slot or scale up to a business plan any time."
+        description="Start with a household pickup — you can add as many categories as you need."
       />
     </>
   )

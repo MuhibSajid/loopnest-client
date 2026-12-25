@@ -3,7 +3,10 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 import { LogoFull } from '@/components/brand/logo'
 import { LoopRing } from '@/components/brand/loop-motif'
 import { FacebookLogo, InstagramLogo, LinkedinLogo, XLogo } from '@/lib/icons'
-import { categories } from '@/lib/data'
+import { getCategories } from '@/lib/public'
+
+// নিজের আসল তথ্য দিয়ে বদলাও
+const contact = { email: 'support@example.com', phone: '+880 1XXX-XXXXXX', address: 'Dhaka, Bangladesh' }
 
 const quickLinks = [
   { href: '/', label: 'Home' },
@@ -15,13 +18,14 @@ const quickLinks = [
 ]
 
 const socials = [
-  { label: 'LoopNest on X', href: '#', icon: XLogo },
-  { label: 'LoopNest on Instagram', href: '#', icon: InstagramLogo },
-  { label: 'LoopNest on Facebook', href: '#', icon: FacebookLogo },
-  { label: 'LoopNest on LinkedIn', href: '#', icon: LinkedinLogo },
+  { label: 'LoopNest on X', href: 'https://x.com', icon: XLogo },
+  { label: 'LoopNest on Instagram', href: 'https://instagram.com', icon: InstagramLogo },
+  { label: 'LoopNest on Facebook', href: 'https://facebook.com', icon: FacebookLogo },
+  { label: 'LoopNest on LinkedIn', href: 'https://linkedin.com', icon: LinkedinLogo },
 ]
 
-export function Footer() {
+export async function Footer() {
+  const categories = await getCategories()
   return (
     <footer className="relative overflow-hidden bg-forest text-cream">
       <LoopRing className="pointer-events-none absolute -top-16 -right-16 size-72 text-lime/10" strokeWidth={5} />
@@ -41,6 +45,8 @@ export function Footer() {
                 <a
                   key={social.label}
                   href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={social.label}
                   className="flex size-9 items-center justify-center rounded-full border border-cream/15 bg-cream/5 text-cream/80 transition-colors hover:border-lime hover:bg-lime hover:text-forest"
                 >
@@ -67,9 +73,9 @@ export function Footer() {
             <h3 className="font-display text-sm font-semibold tracking-wide text-lime uppercase">Categories</h3>
             <ul className="flex flex-col gap-2.5 text-sm">
               {categories.map((category) => (
-                <li key={category.id}>
+                <li key={category._id}>
                   <Link
-                    href={`/waste-categories#${category.slug}`}
+                    href={`/waste-categories#${category._id}`}
                     className="text-cream/75 transition-colors hover:text-lime"
                   >
                     {category.name}
@@ -84,24 +90,21 @@ export function Footer() {
             <ul className="flex flex-col gap-3 text-sm text-cream/75">
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden="true" />
-                <a href="mailto:hello@loopnest.co" className="transition-colors hover:text-lime">
-                  hello@loopnest.co
+                <a href={`mailto:${contact.email}`} className="transition-colors hover:text-lime">
+                  {contact.email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden="true" />
-                <a href="tel:+15550142200" className="transition-colors hover:text-lime">
-                  +1 (555) 014-2200
+                <a href={`tel:${contact.phone}`} className="transition-colors hover:text-lime">
+                  {contact.phone}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden="true" />
-                <span>18 Sprout Street, Maple City</span>
+                <span>{contact.address}</span>
               </li>
             </ul>
-            <div className="mt-2 rounded-2xl border border-cream/10 bg-cream/5 p-3 text-xs leading-relaxed text-cream/70">
-              Pickups run Monday to Saturday, 8:00 – 19:00.
-            </div>
           </div>
         </div>
 
@@ -113,9 +116,6 @@ export function Footer() {
             </Link>
             <Link href="/terms" className="transition-colors hover:text-lime">
               Terms and Conditions
-            </Link>
-            <Link href="/design-system" className="transition-colors hover:text-lime">
-              Design System
             </Link>
           </div>
         </div>

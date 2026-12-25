@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Navbar } from '@/components/site/navbar'
-import { Footer } from '@/components/site/footer'
 import { ErrorScreen, RetryButton } from '@/components/site/error-screen'
 
 export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -15,7 +14,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <ErrorScreen
           code="500 · Loop interrupted"
           title="Something jammed in the sorting line."
-          description="An unexpected error stopped this page from loading. Try again — if it keeps happening, our team is one message away at hello@loopnest.co."
+          description="An unexpected error stopped this page from loading. Try again."
           image="/images/error-500.webp"
           imageAlt="A LoopNest recycling bin character tangled in a looping arrow"
           action={<RetryButton onClick={() => reset()} />}
@@ -32,7 +31,6 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           }
         />
       </main>
-      <Footer />
     </div>
   )
 }
