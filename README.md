@@ -6,7 +6,7 @@ Smart waste collection and recycling platform. Customers request pickups, operat
 - API: https://loopnest-server.vercel.app
 - Server repository: https://github.com/MuhibSajid/loopnest-server
 
-## Demo accounts
+<!-- ## Demo accounts
 
 | Role | Email | Password |
 |---|---|---|
@@ -14,7 +14,7 @@ Smart waste collection and recycling platform. Customers request pickups, operat
 | Operator | operator@loopnest.com | `OPERATOR_DEMO_PASSWORD` |
 | Customer | customer@loopnest.com | `CUSTOMER_DEMO_PASSWORD` |
 
-Payments run in SSLCommerz sandbox mode. No real money is charged.
+Payments run in SSLCommerz sandbox mode. No real money is charged. -->
 
 ## Features
 
@@ -40,16 +40,16 @@ npm run dev
 Create `.env.local`:
 
 ```
-MONGODB_URI=
-BETTER_AUTH_SECRET=
+MONGODB_URI=******************
+BETTER_AUTH_SECRET=******************
 BETTER_AUTH_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:5000
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-IMGBB_API_KEY=
+GOOGLE_CLIENT_ID=******************
+GOOGLE_CLIENT_SECRET=******************
+IMGBB_API_KEY=******************
 SEED_ADMIN_NAME=Admin
-SEED_ADMIN_EMAIL=
-SEED_ADMIN_PASSWORD=
+SEED_ADMIN_EMAIL=******************
+SEED_ADMIN_PASSWORD=******************
 ```
 
 Create the first admin with `npm run admin -- seed`. The server must also be running.

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
 import { call, card, field } from "@/lib/customer";
 import { uploadImage } from "@/lib/upload";
+import { ChangePassword } from "./change-password";
 
 type Profile = { name: string; email: string; role?: string; phone?: string; address?: string; image?: string };
 
@@ -53,6 +54,7 @@ export default function ProfilePage() {
   const picture = photo?.url ?? profile.image;
 
   return (
+    <>
     <form onSubmit={submit} className={`${card} mt-4 grid gap-4`}>
       <div className="flex items-center gap-4">
         {picture ? (
@@ -89,5 +91,7 @@ export default function ProfilePage() {
 
       <Button type="submit" disabled={busy} className="h-11 rounded-full">{busy ? "Saving…" : "Save changes"}</Button>
     </form>
+    <ChangePassword />
+    </>
   );
 }
