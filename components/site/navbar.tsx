@@ -3,9 +3,17 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LogOut, Menu } from 'lucide-react'
+import { ChevronDown, LayoutDashboard, LogOut, Menu, UserRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { signOut, useSession } from '@/lib/auth-client'
 import { Logo } from '@/components/brand/logo'
@@ -57,16 +65,33 @@ export function Navbar() {
 
         <div className="hidden items-center gap-2 lg:flex">
           {signedIn ? (
-            <>
-              <Link href="/dashboard" className="text-sm font-semibold hover:underline">Dashboard</Link>
-              <Link href="/profile" className="max-w-40 truncate text-sm font-semibold hover:underline">
-                {session?.user.name}
-              </Link>
-              <Button variant="outline" className="rounded-full" onClick={logout}>
-                <LogOut data-icon="inline-start" />
-                Logout
-              </Button>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="outline" className="h-11 gap-2 rounded-full pl-1.5 pr-3" aria-label="Open profile menu" />}>
+                <Avatar className="size-8">
+                  {session?.user.image && <AvatarImage src={session.user.image} alt="" />}
+                  <AvatarFallback className="bg-lime font-bold text-forest">{session?.user.name?.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <span className="max-w-32 truncate text-sm font-semibold">{session?.user.name}</span>
+                <ChevronDown className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60 rounded-xl p-1.5">
+                <div className="px-2 py-1.5">
+                  <p className="truncate text-sm font-semibold">{session?.user.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{session?.user.email}</p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link href="/dashboard" />} className="py-2">
+                  <LayoutDashboard /> Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem render={<Link href="/profile" />} className="py-2">
+                  <UserRound /> Profile
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout} className="py-2">
+                  <LogOut /> Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <>
               <Button variant="ghost" className="rounded-full" render={<Link href="/login" />}>
