@@ -1,0 +1,58 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
+import { call, card, field } from "@/lib/customer";
+import type { RequestStatus } from "@/lib/data";
+import type { Job } from "../dashboard/job-card";
+
+const STATUSES = ["APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED"];
+
+export default function AssignedRequests() {
+  const [list, setList] = useState<Job[]>();
+  const [status, setStatus] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let stale = false;
+    const q = new URLSearchParams({ page: String(page) });
+    if (status) q.set("status", status);
+    if (search) q.set("search", search);
+    call(`/api/operator/requests?${q}`)
+      .then((r) => { if (!stale) { setList(r.data); setPages(r.meta.totalPages || 1); setError(""); } })
+      .catch((e) => { if (!stale) setError(e.message); });
+    return () => { stale = true; };
+  }, [page, status, search]);
+
+  return (
+    <div className="grid gap-4">
+      <h1 className="text-2xl font-bold">Assigned requests</h1>
+      <div className="flex flex-wrap gap-2">
+        <input aria-label="Search" placeholder="Search request no, customer" maxLength={50} className={`${field} flex-1`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+        <select aria-label="Status" className={`${field} w-52!`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <option value="">All statuses</option>
+          {STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+        </select>
+      </div>
+      {error && <p className="text-destructive">{error}</p>}
+      {!list ? !error && <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
+        <Link key={r._id} href={`/operator/requests/${r._id}`} className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+          <div className="text-sm">
+            <p className="font-bold">{r.requestNo}</p>
+            <p>{r.customerName}, {r.areaName}, {(r.scheduledDate ?? r.preferredDate).slice(0, 10)}</p>
+          </div>
+          <StatusBadge status={r.status as RequestStatus} />
+        </Link>
+      ))}
+      <div className="flex items-center justify-center gap-3 text-sm">
+        <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+        {page} / {pages}
+        <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+      </div>
+    </div>
+  );
+}

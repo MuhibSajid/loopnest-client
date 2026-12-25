@@ -1,47 +1,63 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { call, field } from "@/lib/customer";
-import { JobCard, type Center, type Job } from "./job-card";
+import { useEffect, useState } from "react";
+import { call, card } from "@/lib/customer";
 
-const STATUSES = ["APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED"];
+type Stats = {
+  total: number;
+  byStatus: { _id: string; count: number }[];
+  byCategory: { _id: string; weight: number }[];
+  weights: { collected: number; recyclable: number; nonRecyclable: number };
+};
 
-export default function OperatorDashboard() {
-  const [jobs, setJobs] = useState<Job[]>();
-  const [centers, setCenters] = useState<Center[]>([]);
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(1);
+function Bars({ title, rows, unit = "" }: { title: string; rows: [string, number][]; unit?: string }) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return (
+    <section className={card}>
+      <h2 className="mb-3 font-bold">{title}</h2>
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">No data yet.</p>}
+      {rows.map(([label, value]) => (
+        <div key={label} className="py-1.5 text-sm">
+          <div className="flex justify-between gap-2"><span>{label}</span><span className="font-semibold">{Math.round(value * 100) / 100}{unit}</span></div>
+          <progress className="h-2 w-full accent-forest" value={value} max={max} aria-label={label} />
+        </div>
+      ))}
+    </section>
+  );
+}
 
-  const load = useCallback(() => {
-    const q = new URLSearchParams({ page: String(page) });
-    if (status) q.set("status", status);
-    call(`/api/operator/requests?${q}`)
-      .then((r) => { setJobs(r.data); setPages(r.meta.totalPages || 1); })
-      .catch((e) => toast.error(e.message));
-  }, [page, status]);
-  useEffect(load, [load]);
+export default function OperatorOverview() {
+  const [stats, setStats] = useState<Stats>();
+  const [error, setError] = useState("");
   useEffect(() => {
-    call("/api/operator/recycling-centers").then((r) => setCenters(r.data)).catch(() => {});
+    call<{ data: Stats }>("/api/stats").then((r) => setStats(r.data)).catch((e) => setError(e.message));
   }, []);
 
+  if (error) return <p className="text-destructive">{error}</p>;
+  if (!stats) return <p>Loading…</p>;
+  const count = (...s: string[]) => stats.byStatus.filter((x) => s.includes(x._id)).reduce((n, x) => n + x.count, 0);
+  const tiles = [
+    ["Total assigned", stats.total],
+    ["New assigned", count("APPROVED")],
+    ["Scheduled pickups", count("SCHEDULED")],
+    ["Collected", count("COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED")],
+    ["Completed", count("COMPLETED")],
+  ];
+  const { collected, recyclable, nonRecyclable } = stats.weights;
+
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">My pickups</h1>
-        <select aria-label="Status" className={`${field} !w-52`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-          <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
-        </select>
+    <div className="grid gap-6">
+      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {tiles.map(([label, value]) => (
+          <div key={label} className={card}>
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="mt-1 text-2xl font-bold">{value}</p>
+          </div>
+        ))}
       </div>
-      {!jobs ? <p>Loading…</p> : jobs.length === 0 ? <p>No assigned pickups.</p> : jobs.map((job) => (
-        <JobCard key={`${job._id}-${job.status}`} job={job} centers={centers} reload={load} />
-      ))}
-      <div className="flex items-center justify-center gap-3 text-sm">
-        <Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-        {page} / {pages}
-        <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Bars title="Collection statistics" rows={stats.byStatus.map((s) => [s._id.replaceAll("_", " "), s.count])} />
+        <Bars title="Waste categories" unit=" kg" rows={stats.byCategory.map((c) => [c._id, c.weight])} />
+        <Bars title="Total collected weight" unit=" kg" rows={[["Collected", collected], ["Recyclable", recyclable], ["Non-recyclable", nonRecyclable]]} />
       </div>
     </div>
   );

@@ -39,8 +39,12 @@ export function JobCard({ job, centers, reload }: { job: Job; centers: Center[];
             recyclableWeight: Number(text(`r-${i._id}`)),
             nonRecyclableWeight: Number(text(`n-${i._id}`)),
             recyclingCenterId: text(`c-${i._id}`) || undefined,
+            processingNotes: text(`p-${i._id}`),
           })),
         };
+        const wrong = job.items.find((i) => i.processingStatus !== "PROCESSED" &&
+          Math.abs(Number(text(`r-${i._id}`)) + Number(text(`n-${i._id}`)) - (i.actualWeight ?? 0)) > 0.001);
+        if (wrong) throw new Error(`${wrong.categoryName}: recyclable + non-recyclable must equal ${wrong.actualWeight} kg`);
       }
       await call(`/api/operator/requests/${job._id}/${action}`, { method: "PATCH", body: JSON.stringify(body) });
       toast.success("Saved");
@@ -66,8 +70,8 @@ export function JobCard({ job, centers, reload }: { job: Job; centers: Center[];
 
       {["APPROVED", "SCHEDULED"].includes(job.status) && (
         <form onSubmit={(e) => send(e, "schedule")} className="flex flex-wrap gap-2">
-          <input required name="date" type="date" aria-label="Date" min={new Date().toLocaleDateString("en-CA")} className={`${field} !w-44`} />
-          <input required name="slot" aria-label="Time slot" defaultValue={job.preferredTimeSlot} className={`${field} !w-56`} />
+          <input required name="date" type="date" aria-label="Date" min={new Date().toLocaleDateString("en-CA")} className={`${field} w-44!`} />
+          <input required name="slot" aria-label="Time slot" defaultValue={job.preferredTimeSlot} className={`${field} w-56!`} />
           {save(job.status === "SCHEDULED" ? "Reschedule" : "Schedule")}
         </form>
       )}
@@ -76,7 +80,7 @@ export function JobCard({ job, centers, reload }: { job: Job; centers: Center[];
         <form onSubmit={(e) => send(e, "collect")} className="grid gap-2 border-t border-border pt-3">
           {job.items.map((i) => (
             <label key={i._id} className="flex items-center gap-2 text-sm">{i.categoryName}
-              <input required name={`w-${i._id}`} type="number" min="0" step="0.1" placeholder="Actual kg" className={`${field} !w-32`} />
+              <input required name={`w-${i._id}`} type="number" min="0" step="0.1" placeholder="Actual kg" className={`${field} w-32!`} />
             </label>
           ))}
           <input name="notes" maxLength={500} placeholder="Collection notes" className={field} />
@@ -90,12 +94,13 @@ export function JobCard({ job, centers, reload }: { job: Job; centers: Center[];
           {job.items.filter((i) => i.processingStatus !== "PROCESSED").map((i) => (
             <div key={i._id} className="flex flex-wrap items-center gap-2 text-sm">
               <span>{i.categoryName} ({i.actualWeight} kg)</span>
-              <input required name={`r-${i._id}`} type="number" min="0" step="0.1" placeholder="Recyclable kg" className={`${field} !w-36`} />
-              <input required name={`n-${i._id}`} type="number" min="0" step="0.1" placeholder="Non-recyclable kg" className={`${field} !w-40`} />
-              <select name={`c-${i._id}`} aria-label="Recycling center" className={`${field} !w-52`}>
+              <input required name={`r-${i._id}`} type="number" min="0" step="0.1" placeholder="Recyclable kg" className={`${field} w-36!`} />
+              <input required name={`n-${i._id}`} type="number" min="0" step="0.1" placeholder="Non-recyclable kg" className={`${field} w-40!`} />
+              <select name={`c-${i._id}`} aria-label="Recycling center" className={`${field} w-52!`}>
                 <option value="">No center</option>
                 {centers.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
               </select>
+              <input name={`p-${i._id}`} maxLength={300} aria-label="Processing notes" placeholder="Processing notes" className={field} />
             </div>
           ))}
           {save("Save recycling")}
