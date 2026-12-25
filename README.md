@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LoopNest (Client)
 
-## Getting Started
+Smart waste collection and recycling platform. Customers request pickups, operators collect and process waste, and admins manage the service.
 
-First, run the development server:
+- Live site: https://loopnest-client.vercel.app
+- API: https://loopnest-server.vercel.app
+- Server repository: https://github.com/MuhibSajid/loopnest-server
+
+## Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | loopnest@admin.com | `ADMIN_DEMO_PASSWORD` |
+| Operator | operator@loopnest.com | `OPERATOR_DEMO_PASSWORD` |
+| Customer | customer@loopnest.com | `CUSTOMER_DEMO_PASSWORD` |
+
+Payments run in SSLCommerz sandbox mode. No real money is charged.
+
+## Features
+
+- Email and Google login with role-based dashboards
+- Customer: multi-step pickup request with photos, timeline, online payment, payment history
+- Operator: assigned requests, scheduling, collection with actual weight, recycling records
+- Admin: statistics and charts, requests, operators, categories, areas, recycling centers
+- In-app notifications and an AI recycling assistant
+
+## Tech stack
+
+Next.js, TypeScript, Tailwind CSS, Better Auth, MongoDB, Recharts, Express API
+
+## Run locally
 
 ```bash
+git clone https://github.com/MuhibSajid/loopnest-client
+cd loopnest-client
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+MONGODB_URI=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:5000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+IMGBB_API_KEY=
+SEED_ADMIN_NAME=Admin
+SEED_ADMIN_EMAIL=
+SEED_ADMIN_PASSWORD=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Create the first admin with `npm run admin -- seed`. The server must also be running.
