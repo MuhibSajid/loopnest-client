@@ -1,55 +1,117 @@
-# LoopNest (Client)
+# ♻️ LoopNest (Client)
 
-Smart waste collection and recycling platform. Customers request pickups, operators collect and process waste, and admins manage the service.
+Smart waste collection and recycling platform for Bangladesh. Customers request pickups, operators collect and process the waste, and admins manage the service.
 
-- Live site: https://loopnest-client.vercel.app
-- API: https://loopnest-server.vercel.app
-- Server repository: https://github.com/MuhibSajid/loopnest-server
-
-<!-- ## Demo accounts
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | loopnest@admin.com | `ADMIN_DEMO_PASSWORD` |
-| Operator | operator@loopnest.com | `OPERATOR_DEMO_PASSWORD` |
-| Customer | customer@loopnest.com | `CUSTOMER_DEMO_PASSWORD` |
-
-Payments run in SSLCommerz sandbox mode. No real money is charged. -->
+| | Link |
+|---|---|
+| Live site | https://loopnest-client.vercel.app |
+| Live API | https://loopnest-server.vercel.app |
+| Server repository | https://github.com/MuhibSajid/loopnest-server |
 
 ## Features
 
-- Email and Google login with role-based dashboards
-- Customer: multi-step pickup request with photos, timeline, online payment, payment history
-- Operator: assigned requests, scheduling, collection with actual weight, recycling records
-- Admin: statistics and charts, requests, operators, categories, areas, recycling centers
-- In-app notifications and an AI recycling assistant
+**Customer**
+- Multi-step pickup request with photos
+- Request status timeline and cancellation
+- Online payment (SSLCommerz sandbox) and payment history
+
+**Operator**
+- Assigned requests and scheduling
+- Collection with actual weight
+- Recycling records
+
+**Admin**
+- Statistics and charts
+- Manage requests, operators, categories, service areas and recycling centers
+
+**General**
+- Email/password and Google login with role-based dashboards
+- In-app notifications
+- AI recycling assistant
 
 ## Tech stack
 
-Next.js, TypeScript, Tailwind CSS, Better Auth, MongoDB, Recharts, Express API
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Base UI, Better Auth, MongoDB, React Hook Form, Zod, Recharts, Framer Motion
 
-## Run locally
+## How it works
+
+Better Auth runs inside this Next.js app and issues a JWT valid for 15 minutes. The client sends it as a `Bearer` token to the Express API, which verifies it using this app's JWKS endpoint (`/api/auth/jwks`).
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20.19 or later
+- MongoDB database (shared with the server)
+- [LoopNest server](https://github.com/MuhibSajid/loopnest-server) running
+- Google OAuth credentials and an ImgBB API key
+
+### Installation
 
 ```bash
-git clone https://github.com/MuhibSajid/loopnest-client
+git clone https://github.com/MuhibSajid/loopnest-client.git
 cd loopnest-client
 npm install
+```
+
+### Environment variables
+
+Create `.env.local` in the project root:
+
+```env
+MONGODB_URI=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:5000
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+IMGBB_API_KEY=
+
+# Used only to create the first admin
+SEED_ADMIN_NAME=Admin
+SEED_ADMIN_EMAIL=
+SEED_ADMIN_PASSWORD=
+```
+
+For Google login, add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI.
+
+### Create the first admin
+
+```bash
+npm run admin -- seed
+```
+
+The password must be at least 8 characters. If the email already exists, that user is promoted to admin and the password stays unchanged.
+
+### Run
+
+```bash
 npm run dev
 ```
 
-Create `.env.local`:
+Open http://localhost:3000.
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm start` | Run the production build |
+| `npm run lint` | Run ESLint |
+| `npm run admin -- seed` | Create or promote an admin |
+| `npm run admin -- delete <email>` | Delete a user |
+
+## Project structure
 
 ```
-MONGODB_URI=******************
-BETTER_AUTH_SECRET=******************
-BETTER_AUTH_URL=http://localhost:3000
-NEXT_PUBLIC_API_URL=http://localhost:5000
-GOOGLE_CLIENT_ID=******************
-GOOGLE_CLIENT_SECRET=******************
-IMGBB_API_KEY=******************
-SEED_ADMIN_NAME=Admin
-SEED_ADMIN_EMAIL=******************
-SEED_ADMIN_PASSWORD=******************
+app/
+  (site)/       Public pages, login, register, payment result
+  admin/        Admin dashboard
+  operator/     Operator dashboard
+  dashboard/    Customer dashboard
+  api/          Auth, image upload, operator creation
+components/     UI, layout and shared components
+lib/            Auth, database and API helpers
+scripts/        Admin CLI
 ```
-
-Create the first admin with `npm run admin -- seed`. The server must also be running.
