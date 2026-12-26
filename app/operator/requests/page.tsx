@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -45,7 +46,7 @@ export default function AssignedRequests() {
         </select>
       </div>
       {error && <p className="text-destructive">{error}</p>}
-      {!list ? !error && <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
+      {!list ? !error && <LoadingScreen fullScreen={false} /> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
         <Link key={r._id} href={`/operator/requests/${r._id}`} className={`${card} flex flex-wrap items-center justify-between gap-3`}>
           <div className="min-w-0 text-sm">
             <p className="font-bold">{r.requestNo}</p>

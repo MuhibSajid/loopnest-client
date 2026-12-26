@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -48,7 +49,7 @@ export default function MyRequests() {
           <option value="oldest">Oldest first</option>
         </select>
       </div>
-      {!list ? <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
+      {!list ? <LoadingScreen fullScreen={false} /> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
         <article key={r._id} className={`${card} flex flex-wrap items-center justify-between gap-3`}>
           <div>
             <p className="font-bold">{r.requestNo} <span className="ml-2 rounded-full bg-accent px-3 py-1 text-xs">{r.status.replaceAll("_", " ")}</span></p>

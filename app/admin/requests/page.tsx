@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export default function AdminRequests() {
           <option value="pickup">Pickup date</option>
         </select>
       </div>
-      {!list ? <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
+      {!list ? <LoadingScreen fullScreen={false} /> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
         <article key={r._id} className={`${card} grid gap-2`}>
           <div className="flex flex-wrap items-center gap-2"><b>{r.requestNo}</b><StatusBadge status={r.status} /><PaymentBadge status={r.paymentStatus} /></div>
           <p className="text-sm">{r.customerName} · {r.areaName} · {r.preferredDate.slice(0, 10)} · {taka(r.finalFee ?? r.estimatedFee)} · {r.operatorName ?? "No operator"}</p>

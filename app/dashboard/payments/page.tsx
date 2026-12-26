@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { call, card, taka } from "@/lib/customer";
@@ -13,7 +14,7 @@ export default function Payments() {
   }, []);
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!list) return <p>Loading…</p>;
+  if (!list) return <LoadingScreen fullScreen={false} />;
   return (
     <div className="grid gap-4">
       <h1 className="text-2xl font-bold">Payments</h1>

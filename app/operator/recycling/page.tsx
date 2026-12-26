@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { call, card } from "@/lib/customer";
@@ -22,7 +23,7 @@ export default function Recycling() {
   useEffect(load, [load]);
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!waiting) return <p>Loading…</p>;
+  if (!waiting) return <LoadingScreen fullScreen={false} />;
   return (
     <div className="grid gap-4">
       <h1 className="text-2xl font-bold">Sorting and recycling</h1>

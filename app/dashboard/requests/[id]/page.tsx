@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -50,7 +51,7 @@ export default function RequestDetails() {
   }
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!r) return <p>Loading…</p>;
+  if (!r) return <LoadingScreen fullScreen={false} />;
 
   const info = [
     ["Address", `${r.pickupAddress}, ${r.areaName}`],

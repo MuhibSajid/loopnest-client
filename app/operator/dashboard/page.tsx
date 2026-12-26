@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState } from "react";
 import { call, card } from "@/lib/customer";
 
@@ -33,7 +34,7 @@ export default function OperatorOverview() {
   }, []);
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!stats) return <p>Loading…</p>;
+  if (!stats) return <LoadingScreen fullScreen={false} />;
   const count = (...s: string[]) => stats.byStatus.filter((x) => s.includes(x._id)).reduce((n, x) => n + x.count, 0);
   const tiles = [
     ["Total assigned", stats.total],

@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -53,7 +54,7 @@ export default function OperatorDetails() {
   }
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!op) return <p>Loading…</p>;
+  if (!op) return <LoadingScreen fullScreen={false} />;
   return (
     <div className="grid gap-4">
       <Link href="/admin/operators" className="text-sm font-semibold underline">Back to operators</Link>

@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -63,7 +64,7 @@ export default function Operators() {
           <option value="inactive">Inactive</option>
         </select>
       </div>
-      {!list ? <p>Loading…</p> : list.length === 0 ? <p>No operators found.</p> : list.map((o) => (
+      {!list ? <LoadingScreen fullScreen={false} /> : list.length === 0 ? <p>No operators found.</p> : list.map((o) => (
         <Link key={o._id} href={`/admin/operators/${o._id}`} className={`${card} flex flex-wrap items-center justify-between gap-2 text-sm`}>
           <div className="min-w-0">
             <p className="font-bold">{o.name}</p>

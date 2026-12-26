@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { call, card, taka } from "@/lib/customer";
@@ -15,7 +16,7 @@ export default function AdminOverview() {
   const [error, setError] = useState("");
   useEffect(() => { call("/api/stats").then((r) => setS(r.data)).catch((e) => setError(e.message)); }, []);
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!s) return <p>Loading…</p>;
+  if (!s) return <LoadingScreen fullScreen={false} />;
 
   const count = (...list: string[]) => s.byStatus.filter((x) => list.includes(x._id)).reduce((n, x) => n + (x.count ?? 0), 0);
   const { collected, recyclable, nonRecyclable } = s.weights;

@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export default function OperatorRequest() {
   }, []);
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!job) return <p>Loading…</p>;
+  if (!job) return <LoadingScreen fullScreen={false} />;
   return (
     <div className="grid gap-4">
       <Link href="/operator/requests" className="text-sm font-semibold underline">Back to assigned requests</Link>

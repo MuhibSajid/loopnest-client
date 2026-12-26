@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -50,7 +51,7 @@ export default function ProfilePage() {
   }
 
   if (error) return <p className="mt-4 text-destructive">{error}</p>;
-  if (!profile) return <p className="mt-4">Loading…</p>;
+  if (!profile) return <LoadingScreen fullScreen={false} />;
   const picture = photo?.url ?? profile.image;
 
   return (

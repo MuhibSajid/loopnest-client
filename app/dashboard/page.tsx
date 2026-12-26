@@ -1,4 +1,5 @@
 "use client";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -17,7 +18,7 @@ export default function Overview() {
   }, []);
 
   if (error) return <p className="text-destructive">{error}</p>;
-  if (!data) return <p>Loading…</p>;
+  if (!data) return <LoadingScreen fullScreen={false} />;
   const { stats, recent } = data;
   const count = (...s: string[]) => stats.byStatus.filter((x) => s.includes(x._id)).reduce((n, x) => n + x.count, 0);
   const tiles = [
