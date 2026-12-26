@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
@@ -8,6 +9,12 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: mongodbAdapter(db, { client }),
+  // প্রথম সংযোগ ব্যর্থ হলে driver নিজে আর সংযোগ করে না, তাই প্রতিবার connect() (সংযুক্ত থাকলে সাথে সাথে ফেরে)
+  hooks: {
+    before: createAuthMiddleware(async () => {
+      await client.connect();
+    }),
+  },
   emailAndPassword: { enabled: true },
   socialProviders: {
     google: {
