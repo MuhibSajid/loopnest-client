@@ -5,7 +5,7 @@ import { DashboardShell } from "@/components/dashboard/shell";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/unauthorized");
+  if (!session) redirect("/login");
   const role = (session.user as { role?: string }).role;
   if (role !== "admin" && role !== "operator" && role !== "customer") redirect("/access-denied");
   return <DashboardShell role={role} name={session.user.name}>{children}</DashboardShell>;

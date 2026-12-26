@@ -6,7 +6,7 @@ import { call, card, taka } from "@/lib/customer";
 type Row = { _id: string; count?: number; weight?: number; amount?: number };
 type Stats = {
   total: number; totalCustomers: number; totalOperators: number;
-  byStatus: Row[]; byCategory: Row[]; monthly: Row[]; monthlyRequests: Row[];
+  byStatus: Row[]; byCategory: Row[]; byArea: Row[]; byCenter: Row[]; monthly: Row[]; monthlyRequests: Row[];
   weights: { collected: number; recyclable: number; nonRecyclable: number };
 };
 
@@ -35,6 +35,8 @@ export default function AdminOverview() {
     ["Monthly revenue (৳)", s.monthly, "amount"],
     ["Waste categories (kg)", s.byCategory, "weight"],
     ["Recycled vs non-recycled (kg)", [{ _id: "Recycled", weight: recyclable }, { _id: "Non-recycled", weight: nonRecyclable }], "weight"],
+    ["Requests by area", s.byArea, "count"],
+    ["Recycled by center (kg)", s.byCenter ?? [], "weight"],
     ["Request status", s.byStatus.map((x) => ({ ...x, _id: x._id.replaceAll("_", " ") })), "count"],
   ];
 

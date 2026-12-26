@@ -6,7 +6,7 @@ import { PaymentBadge, StatusBadge } from "@/components/shared/status-badge";
 import type { PaymentStatus, RequestStatus } from "@/lib/data";
 import { call, card, field, taka } from "@/lib/customer";
 
-type Item = { _id: string; categoryName: string; estimatedWeight: number; actualWeight?: number; recyclableWeight?: number; image?: string };
+type Item = { _id: string; categoryName: string; estimatedWeight: number; actualWeight?: number; recyclableWeight?: number; nonRecyclableWeight?: number; processingNotes?: string; image?: string };
 type Pickup = {
   _id: string; requestNo: string; status: RequestStatus; paymentStatus: PaymentStatus;
   customerName: string; customerEmail: string; customerPhone?: string; pickupAddress: string; areaName: string;
@@ -16,7 +16,9 @@ type Pickup = {
 };
 type Operator = { _id?: string; id?: string; name: string };
 
-const STATUSES = ["REQUESTED", "APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "REJECTED", "CANCELLED"];
+const STATUSES = ["REQUESTED", "APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "REJECTED", "CANCELLED"];
+// সংগ্রহ শুরুর আগের অবস্থা
+const BEFORE_COLLECTION = ["REQUESTED", "APPROVED", "SCHEDULED"];
 
 export default function AdminRequests() {
   const [list, setList] = useState<Pickup[]>();
@@ -69,22 +71,27 @@ export default function AdminRequests() {
               {r.instructions && <p>Instructions: {r.instructions}</p>}
               {r.rejectionReason && <p>Rejection reason: {r.rejectionReason}</p>}
               {r.items.map((i) => (
-                <p key={i._id}>{i.categoryName}: estimated {i.estimatedWeight} kg{i.actualWeight != null && `, actual ${i.actualWeight} kg`}{i.recyclableWeight != null && `, recycled ${i.recyclableWeight} kg`}{i.image && <> (<a href={i.image} target="_blank" rel="noreferrer" className="underline">photo</a>)</>}</p>
+                <p key={i._id}>
+                  {i.categoryName}: estimated {i.estimatedWeight} kg
+                  {i.actualWeight != null && `, actual ${i.actualWeight} kg`}
+                  {i.recyclableWeight != null && `, recycled ${i.recyclableWeight} kg`}
+                  {i.nonRecyclableWeight != null && `, non-recycled ${i.nonRecyclableWeight} kg`}
+                  {i.processingNotes && ` (${i.processingNotes})`}
+                  {i.image && <> (<a href={i.image} target="_blank" rel="noreferrer" className="underline">photo</a>)</>}
+                </p>
               ))}
             </div>
           </details>
-          <div className="flex flex-wrap gap-2">
-            {r.status === "REQUESTED" && <Button onClick={() => act(r._id, "approve")}>Approve</Button>}
-            {["REQUESTED", "APPROVED", "SCHEDULED"].includes(r.status) && (
-              <Button variant="outline" onClick={() => { const reason = window.prompt("Reason for rejection"); if (reason) act(r._id, "reject", { reason }); }}>Reject</Button>
-            )}
-            {["APPROVED", "SCHEDULED"].includes(r.status) && (
+          {BEFORE_COLLECTION.includes(r.status) && (
+            <div className="flex flex-wrap gap-2">
               <select aria-label="Assign operator" className={`${field} w-56!`} value={r.operatorId ?? ""} onChange={(e) => e.target.value && act(r._id, "assign", { operatorId: e.target.value })}>
-                <option value="">Assign operator</option>
+                <option value="">{r.status === "REQUESTED" ? "Approve and assign" : "Assign operator"}</option>
                 {operators.map((o) => <option key={o._id ?? o.id} value={o._id ?? o.id}>{o.name}</option>)}
               </select>
-            )}
-          </div>
+              <Button variant="outline" onClick={() => { const reason = window.prompt("Reason for rejection"); if (reason) act(r._id, "reject", { reason }); }}>Reject</Button>
+              <Button variant="outline" onClick={() => { if (window.confirm(`Cancel ${r.requestNo}?`)) act(r._id, "cancel"); }}>Cancel</Button>
+            </div>
+          )}
         </article>
       ))}
       <div className="flex items-center justify-center gap-3 text-sm">

@@ -7,7 +7,7 @@ import { call, card, field } from "@/lib/customer";
 import type { RequestStatus } from "@/lib/data";
 import type { Job } from "../dashboard/job-card";
 
-const STATUSES = ["APPROVED", "SCHEDULED", "AWAITING_PAYMENT", "PAID", "COMPLETED"];
+const STATUSES = ["APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED"];
 
 export default function AssignedRequests() {
   const [list, setList] = useState<Job[]>();
@@ -41,9 +41,11 @@ export default function AssignedRequests() {
       {error && <p className="text-destructive">{error}</p>}
       {!list ? !error && <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (
         <Link key={r._id} href={`/operator/requests/${r._id}`} className={`${card} flex flex-wrap items-center justify-between gap-3`}>
-          <div className="text-sm">
+          <div className="min-w-0 text-sm">
             <p className="font-bold">{r.requestNo}</p>
-            <p>{r.customerName}, {r.areaName}, {(r.scheduledDate ?? r.preferredDate).slice(0, 10)}</p>
+            <p>{r.customerName} · {r.pickupAddress}, {r.areaName}</p>
+            <p>Preferred {r.preferredDate.slice(0, 10)}{r.scheduledDate && ` · Scheduled ${r.scheduledDate.slice(0, 10)}`}</p>
+            <p className="text-muted-foreground">{r.items.map((i) => `${i.categoryName} (est. ${i.estimatedWeight} kg)`).join(", ")}</p>
           </div>
           <StatusBadge status={r.status as RequestStatus} />
         </Link>

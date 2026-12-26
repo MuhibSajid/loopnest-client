@@ -3,12 +3,12 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { uploadImage } from "@/lib/upload";
-import { call, card, field } from "@/lib/customer";
+import { call, card, field, taka } from "@/lib/customer";
 
 export type Job = {
   _id: string; requestNo: string; status: string; customerName: string; customerPhone?: string;
   pickupAddress: string; areaName: string; preferredDate: string; preferredTimeSlot: string;
-  scheduledDate?: string; scheduledTimeSlot?: string; instructions?: string;
+  scheduledDate?: string; scheduledTimeSlot?: string; instructions?: string; finalFee?: number;
   items: { _id: string; categoryName: string; estimatedWeight: number; actualWeight?: number; processingStatus: string }[];
 };
 export type Center = { _id: string; name: string };
@@ -56,6 +56,19 @@ export function JobCard({ job, centers, reload }: { job: Job; centers: Center[];
     }
   }
 
+  async function requestPayment() {
+    setBusy(true);
+    try {
+      await call(`/api/operator/requests/${job._id}/request-payment`, { method: "PATCH" });
+      toast.success("Sent for payment");
+      reload();
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const save = (label: string) => <Button type="submit" disabled={busy}>{busy ? "Saving…" : label}</Button>;
 
   return (
@@ -87,6 +100,13 @@ export function JobCard({ job, centers, reload }: { job: Job; centers: Center[];
           <label className="text-sm">Proof photo <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
           {save("Record collection")}
         </form>
+      )}
+
+      {job.status === "COLLECTED" && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
+          {job.finalFee != null && <p className="text-sm font-semibold">Final fee {taka(job.finalFee)}</p>}
+          <Button type="button" disabled={busy} onClick={requestPayment}>{busy ? "Sending…" : "Send for payment"}</Button>
+        </div>
       )}
 
       {job.status === "PAID" && (
