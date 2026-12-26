@@ -15,6 +15,7 @@ type Pickup = {
   estimatedFee: number; finalFee?: number; items: Item[];
 };
 type Operator = { _id?: string; id?: string; name: string };
+type Area = { _id: string; name: string };
 
 const STATUSES = ["REQUESTED", "APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED", "REJECTED", "CANCELLED"];
 // সংগ্রহ শুরুর আগের অবস্থা
@@ -23,21 +24,26 @@ const BEFORE_COLLECTION = ["REQUESTED", "APPROVED", "SCHEDULED"];
 export default function AdminRequests() {
   const [list, setList] = useState<Pickup[]>();
   const [operators, setOperators] = useState<Operator[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
   const [status, setStatus] = useState("");
   const [payment, setPayment] = useState("");
+  const [area, setArea] = useState("");
+  const [sort, setSort] = useState("newest");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
 
   const load = useCallback(() => {
-    const q = new URLSearchParams({ page: String(page) });
+    const q = new URLSearchParams({ page: String(page), sort });
     if (status) q.set("status", status);
     if (payment) q.set("paymentStatus", payment);
+    if (area) q.set("areaId", area);
     if (search) q.set("search", search);
     call(`/api/admin/requests?${q}`).then((r) => { setList(r.data); setPages(r.meta.totalPages || 1); }).catch((e) => toast.error(e.message));
-  }, [page, status, search, payment]);
+  }, [page, status, search, payment, area, sort]);
   useEffect(load, [load]);
   useEffect(() => { call("/api/admin/operators?status=active&limit=100").then((r) => setOperators(r.data)).catch((e) => toast.error(e.message)); }, []);
+  useEffect(() => { call("/api/admin/areas?limit=100").then((r) => setAreas(r.data)).catch((e) => toast.error(e.message)); }, []);
 
   async function act(id: string, action: string, body: object = {}) {
     try { await call(`/api/admin/requests/${id}/${action}`, { method: "PATCH", body: JSON.stringify(body) }); toast.success("Updated"); load(); }
@@ -47,7 +53,7 @@ export default function AdminRequests() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap gap-2">
-        <input aria-label="Search" placeholder="Search request no, customer" className={`${field} flex-1`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+        <input aria-label="Search" placeholder="Search request no, customer" maxLength={50} className={`${field} flex-1`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         <select aria-label="Status" className={`${field} w-52!`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">All statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
@@ -55,6 +61,15 @@ export default function AdminRequests() {
         <select aria-label="Payment status" className={`${field} w-44!`} value={payment} onChange={(e) => { setPayment(e.target.value); setPage(1); }}>
           <option value="">All payments</option>
           {["UNPAID", "PENDING", "PAID", "FAILED"].map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <select aria-label="Area" className={`${field} w-44!`} value={area} onChange={(e) => { setArea(e.target.value); setPage(1); }}>
+          <option value="">All areas</option>
+          {areas.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
+        </select>
+        <select aria-label="Sort" className={`${field} w-44!`} value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="pickup">Pickup date</option>
         </select>
       </div>
       {!list ? <p>Loading…</p> : list.length === 0 ? <p>No requests found.</p> : list.map((r) => (

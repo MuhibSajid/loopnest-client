@@ -12,15 +12,31 @@ type Row = {
   description?: string; image?: string; examples?: string[]; isActive?: boolean; [key: string]: unknown;
 };
 
+const PAGE_SIZE = 10;
+
 export function Resource({ title, path, createPath, fields, canDelete = true }: { title: string; path: string; createPath?: string; fields: Field[]; canDelete?: boolean }) {
   const [list, setList] = useState<Row[]>([]);
   const [editing, setEditing] = useState<Row | null>(null);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
   const idOf = (x: Row) => x._id ?? x.id;
 
   const load = useCallback(() => {
     call(`${path}?limit=100`).then((r) => setList(r.data)).catch((e) => toast.error(e.message));
   }, [path]);
   useEffect(load, [load]);
+
+  const term = search.trim().toLowerCase();
+  const filtered = list.filter(
+    (x) =>
+      (!status || (x.isActive === false ? "inactive" : "active") === status) &&
+      (!term || [x.name, x.email, x.city, x.location, x.description].some((v) => v?.toLowerCase().includes(term)))
+  );
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  // মুছে ফেলা বা ফিল্টারের পর পেজ সংখ্যা কমলে শেষ পেজে থাকে
+  const current = Math.min(page, pages);
+  const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   async function run(fn: () => Promise<unknown>) {
     try { await fn(); toast.success("Saved"); load(); return true; }
@@ -76,7 +92,16 @@ export function Resource({ title, path, createPath, fields, canDelete = true }: 
           {editing && <Button type="button" variant="outline" onClick={() => setEditing(null)}>Cancel</Button>}
         </div>
       </form>
-      {list.map((x) => (
+      <div className="flex flex-wrap gap-2">
+        <input aria-label={`Search ${title}`} placeholder="Search" className={`${field} flex-1`} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+        <select aria-label="Status" className={`${field} w-44!`} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <option value="">All</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      {filtered.length === 0 && <p className="text-sm text-muted-foreground">Nothing found.</p>}
+      {visible.map((x) => (
         <div key={idOf(x)} className={`${card} flex flex-wrap items-center justify-between gap-2`}>
           <p className="text-sm"><b>{x.name}</b> · {x.email ?? x.city ?? x.location ?? `৳${x.pricePerKg}/kg`} · {x.isActive === false ? "Inactive" : "Active"}</p>
           {(x.description || x.image) && (
@@ -97,6 +122,11 @@ export function Resource({ title, path, createPath, fields, canDelete = true }: 
           </div>
         </div>
       ))}
+      <div className="flex items-center justify-center gap-3 text-sm">
+        <Button variant="outline" disabled={current <= 1} onClick={() => setPage(current - 1)}>Previous</Button>
+        {current} / {pages}
+        <Button variant="outline" disabled={current >= pages} onClick={() => setPage(current + 1)}>Next</Button>
+      </div>
     </section>
   );
 }
