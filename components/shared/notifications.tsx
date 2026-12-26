@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { call } from "@/lib/customer";
+import { LoadingScreen } from "@/components/shared/loading-screen";
 
 type Item = { _id: string; title: string; message: string; isRead: boolean; createdAt: string };
 const EVENT = "notifications-changed";
@@ -74,7 +75,7 @@ export function NotificationsList() {
         <Button variant="outline" className="rounded-full" disabled={!unread} onClick={() => markRead()}>Mark all as read</Button>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      {!items && !error && <p>Loading…</p>}
+      {!items && !error && <LoadingScreen fullScreen={false} label="Loading notifications…" hint="Checking your latest updates." />}
       {items?.length === 0 && <p className="text-muted-foreground">Updates about your pickups and payments will appear here.</p>}
       {items?.map((n) => (
         <div key={n._id} className={`flex items-center justify-between gap-3 rounded-2xl border border-border p-4 ${n.isRead ? "bg-card" : "bg-mint/35"}`}>
