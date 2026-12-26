@@ -8,6 +8,16 @@ Smart waste collection and recycling platform for Bangladesh. Customers request 
 | Live API | https://loopnest-server.vercel.app |
 | Server repository | https://github.com/MuhibSajid/loopnest-server |
 
+## Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `demo.admin@loopnest.com` | `Admin@12345` |
+| Operator | `demo.operator@loopnest.com` | `Operator@12345` |
+| Customer | `demo.customer@loopnest.com` | `Customer@12345` |
+
+These are public demo accounts. Do not store real data in them.
+
 ## Features
 
 **Customer**
@@ -17,12 +27,13 @@ Smart waste collection and recycling platform for Bangladesh. Customers request 
 
 **Operator**
 - Assigned requests and scheduling
-- Collection with actual weight
+- Collection with actual weight, then send for payment
 - Recycling records
 
 **Admin**
 - Statistics and charts
-- Manage requests, operators, categories, service areas and recycling centers
+- Approve and assign, reject or cancel requests
+- Manage operators, categories, service areas and recycling centers
 
 **General**
 - Email/password and Google login with role-based dashboards
@@ -36,6 +47,12 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Base U
 ## How it works
 
 Better Auth runs inside this Next.js app and issues a JWT valid for 15 minutes. The client sends it as a `Bearer` token to the Express API, which verifies it using this app's JWKS endpoint (`/api/auth/jwks`).
+
+## Request workflow
+
+```
+REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED
+```
 
 ## Getting started
 
