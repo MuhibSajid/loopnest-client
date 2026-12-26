@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, ClipboardList, LayoutDashboard, LogOut, MapPin, Menu, PackagePlus, Recycle, Shapes, UserRound, Users, Wallet } from "lucide-react";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { Chatbot } from "@/components/shared/chatbot";
 import { NotificationsMenu } from "@/components/shared/notifications";
@@ -96,7 +97,8 @@ export function DashboardShell({ role, name, children }: { role: Role; name: str
               {sidebar}
             </SheetContent>
           </Sheet>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             <NotificationsMenu href={`${base}/notifications`} />
           </div>
         </header>

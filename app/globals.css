@@ -394,3 +394,11 @@
     animation: none;
   }
 }
+
+/* ডার্ক মোডে গাঢ় সবুজ লেখা পড়া যায় না, তাই হালকা সবুজ (lime ব্যাকগ্রাউন্ড বাদে) */
+.dark .text-forest:not(.bg-lime, .bg-lime *, .bg-cream, .bg-cream *) {
+  color: #a9d8b8;
+}
+.dark progress {
+  accent-color: var(--lime);
+}

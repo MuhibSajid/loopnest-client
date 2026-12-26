@@ -1,5 +1,6 @@
 'use client'
 
+import { ThemeToggle } from '@/components/shared/theme-toggle'
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -64,6 +65,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           {signedIn ? (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" className="h-11 gap-2 rounded-full pl-1.5 pr-3" aria-label="Open profile menu" />}>
@@ -103,6 +105,8 @@ export function Navbar() {
             </>
           )}
         </div>
+
+        <ThemeToggle className="mr-2 ml-auto lg:hidden" />
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger

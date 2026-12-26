@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Inter } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
+import { ThemeProvider } from 'next-themes'
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -47,10 +48,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable} bg-background`}>
+    <html suppressHydrationWarning lang="en" className={`${bricolage.variable} ${inter.variable} bg-background`}>
       <body className="min-h-dvh antialiased">
-        {children}
-        <Toaster theme="light" position="top-right" />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+          {children}
+          <Toaster position="top-right" />
+        </ThemeProvider>
       </body>
     </html>
   )
