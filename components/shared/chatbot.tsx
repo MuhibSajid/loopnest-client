@@ -29,7 +29,7 @@ const greeting: ChatMessage = {
 
 async function getReply(history: ChatMessage[]): Promise<{ text: string; error?: boolean }> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai/chat`, {
+   const res = await fetch("/backend/api/ai/chat", {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
